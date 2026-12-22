@@ -31,6 +31,14 @@ const signupSchema = z.object({
     .max(200, 'fullName maksimal 200 karakter'),
 });
 
+const updatePasswordSchema = z.object({
+  newPassword: z
+    .string({ required_error: 'password wajib diisi' })
+    .min(8, 'password minimal 8 karakter')
+    .max(100, 'password maksimal 100 karakter')
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'password harus mengandung huruf besar, huruf kecil, dan angka'),
+});
+
 const loginSchema = z.object({
   identifier: z.string({ required_error: 'email atau username wajib diisi' }).trim().min(1, 'email atau username wajib diisi'),
   password: z.string({ required_error: 'password wajib diisi' }).min(1, 'password wajib diisi'),
@@ -57,4 +65,4 @@ const listUsersQuery = z.object({
   search: z.string().trim().optional(),
 });
 
-module.exports = { signupSchema, loginSchema, sendOtpSchema, verifyOtpSchema, refreshSchema: tokenBody, logoutSchema: tokenBody, listUsersQuery };
+module.exports = { signupSchema, loginSchema, updatePasswordSchema, resetPasswordSchema: updatePasswordSchema, sendOtpSchema, verifyOtpSchema, refreshSchema: tokenBody, logoutSchema: tokenBody, listUsersQuery };

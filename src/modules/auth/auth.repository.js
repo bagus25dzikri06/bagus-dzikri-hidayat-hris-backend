@@ -20,7 +20,7 @@ const AuthRepository = {
   findUserById: (userId) =>
     User.findOne({
       where: { userId },
-      attributes: ['userId', 'username', 'email', 'fullName', 'phoneNumber', 'profilePictureUrl', 'isActive', 'createdAt'],
+      attributes: ['userId', 'username', 'email', 'fullName', 'phoneNumber', 'profilePictureUrl', 'passwordHash', 'isActive', 'createdAt'],
       raw: true,
     }),
 
@@ -52,6 +52,13 @@ const AuthRepository = {
       { failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date(), lastLoginIp: ipAddress || null },
       { where: { userId } }
     );
+  },
+
+  async resetPassword(userId, passwordHash) {
+    await User.update(
+      { passwordHash },
+      { where: { userId } }
+    )
   },
 
   // ---------- ROLES & PERMISSIONS ----------

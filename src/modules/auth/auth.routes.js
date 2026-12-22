@@ -23,10 +23,12 @@ router.post('/otp/send', validate(schemas.sendOtpSchema), authController.sendOtp
 router.post('/otp/verify', validate(schemas.verifyOtpSchema), authController.verifyOtp);
 router.post('/login', validate(schemas.loginSchema), authController.login);
 router.post('/refresh', validate(schemas.refreshSchema), authController.refresh);
+router.post('/reset-password', validate(schemas.resetPasswordSchema), authController.passwordReset)
 
 // Protected
 router.post('/logout', authenticate, validate(schemas.logoutSchema), authController.logout);
 router.get('/me', authenticate, authController.me);
+router.patch('/update-password', authenticate, validate(schemas.updatePasswordSchema), authController.passwordUpdate)
 router.get('/users', authenticate, authorize('user:read'), validate(schemas.listUsersQuery, 'query'), authController.getUsers);
 
 module.exports = router;

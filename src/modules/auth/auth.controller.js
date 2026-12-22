@@ -28,6 +28,16 @@ const createAuthController = (authService) => ({
     response.success(res, data, 'Login berhasil');
   }),
 
+  passwordReset: asyncHandler(async (req, res) => {
+    const data = await authService.passwordReset(req.body, getMeta(req));
+    response.success(res, data, 'Reset password berhasil');
+  }),
+
+  passwordUpdate: asyncHandler(async (req, res) => {
+    const data = await authService.passwordUpdate({ userId: req.user.userId }, getMeta(req));
+    response.success(res, data, 'Update password berhasil');
+  }),
+
   refresh: asyncHandler(async (req, res) => {
     const data = await authService.refreshToken(req.body, getMeta(req));
     response.success(res, data, 'Token diperbarui');

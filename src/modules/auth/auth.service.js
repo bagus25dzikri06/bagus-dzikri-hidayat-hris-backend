@@ -162,6 +162,39 @@ const createAuthService = (authRepository) => {
       return auth;
     },
 
+    // RESET PASSWORD
+    async passwordReset({ email, newPassword }, meta = {}) {
+      const user = await authRepository.findByEmail(email);
+      if (!user) throw new AppError('Email tidak ditemukan', 404);
+
+      const newPasswordHash = await argon2.hash(newPassword, config.argon2);
+      await authRepository.resetPassword(user.userId, newPasswordHash)
+
+      await authRepository.createAuditLog({
+        userId: user.userId, action: 'PASSWORD_RESET', status: 'SUCCESS', ipAddress: meta.ip,
+      });
+      return { message: 'Reset password berhasil' };
+    },
+
+    // UPDATE PASSWORD
+    async passwordChange({ userId }, meta = {}) {
+      const { password, newPassword } = req.body
+
+      const user = await authRepository.findUserById(userId);
+      if (!user) throw new AppError('Akun tidak ditemukan', 403);
+
+      const isMatch = await argon2.verify(user.passwordHash, password);
+      if (!isMatch) throw new AppError('Password salah', 403);
+
+      const newPasswordHash = await argon2.hash(newPassword, config.argon2);
+      await authRepository.resetPassword(user.userId, newPasswordHash)
+
+      await authRepository.createAuditLog({
+        userId: user.userId, action: 'PASSWORD_CHANGE', status: 'SUCCESS', ipAddress: meta.ip,
+      });
+      return { message: 'Update password berhasil' };
+    },
+
     // REFRESH TOKEN (rotation: token lama dicabut)
     async refreshToken({ refreshToken }, meta = {}) {
       const tokenRecord = await authRepository.findRefreshToken(refreshToken);
