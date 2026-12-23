@@ -170,7 +170,6 @@ const createAuthService = (authRepository) => {
       const newPasswordHash = await argon2.hash(newPassword, config.argon2);
       await authRepository.resetPassword(user.userId, newPasswordHash)
 
-      
       await issueOtp(user, 'PASSWORD_RESET')
       await authRepository.createAuditLog({
         userId: user.userId, action: 'PASSWORD_RESET', status: 'SUCCESS', ipAddress: meta.ip,

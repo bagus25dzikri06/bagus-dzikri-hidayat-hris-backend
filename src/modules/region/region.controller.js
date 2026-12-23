@@ -1,62 +1,32 @@
-// src/modules/auth/auth.controller.js
-const response = require('../../shared/utils/response');
+// src/modules/region/region.controller.js
+const { response } = require('../../shared/utils/response');
 const asyncHandler = require('../../shared/utils/asyncHandler');
 
-const getMeta = (req) => ({
-  ip: req.ip || req.headers['x-forwarded-for'] || 'unknown',
-  userAgent: req.headers['user-agent'] || 'unknown',
-});
-
-const createAuthController = (authService) => ({
-  signup: asyncHandler(async (req, res) => {
-    const data = await authService.signup(req.body, getMeta(req));
-    response.success(res, data, 'Registrasi berhasil. Cek email untuk kode OTP.', 201);
+const createRegionController = (regionService) => ({
+  getAll: asyncHandler(async (req, res) => {
+    const { data, pagination } = await regionService.getRegions(req.validated.query);
+    response.paginate(res, data, pagination);
   }),
 
-  sendOtp: asyncHandler(async (req, res) => {
-    const data = await authService.sendOtp(req.body, getMeta(req));
-    response.success(res, data, data.message);
-  }),
-
-  verifyOtp: asyncHandler(async (req, res) => {
-    const data = await authService.verifyOtp(req.body, getMeta(req));
-    response.success(res, data, data.message);
-  }),
-
-  login: asyncHandler(async (req, res) => {
-    const data = await authService.login(req.body, getMeta(req));
-    response.success(res, data, 'Login berhasil');
-  }),
-
-  passwordReset: asyncHandler(async (req, res) => {
-    const data = await authService.passwordReset(req.body, getMeta(req));
-    response.success(res, data, 'Reset password berhasil');
-  }),
-
-  passwordChange: asyncHandler(async (req, res) => {
-    const data = await authService.passwordChange({ userId: req.user.userId }, getMeta(req));
-    response.success(res, data, 'Update password berhasil');
-  }),
-
-  refresh: asyncHandler(async (req, res) => {
-    const data = await authService.refreshToken(req.body, getMeta(req));
-    response.success(res, data, 'Token diperbarui');
-  }),
-
-  logout: asyncHandler(async (req, res) => {
-    const data = await authService.logout({ userId: req.user.userId }, getMeta(req));
-    response.success(res, data, data.message);
-  }),
-
-  me: asyncHandler(async (req, res) => {
-    const data = await authService.me(req.user.userId);
+  getById: asyncHandler(async (req, res) => {
+    const data = await regionService.getRegionById(req.validated.params.id);
     response.success(res, data);
   }),
 
-  getUsers: asyncHandler(async (req, res) => {
-    const data = await authService.getUsers(req.query);
-    response.success(res, data);
+  create: asyncHandler(async (req, res) => {
+    const data = await regionService.createRegion(req.validated.body);
+    response.success(res, data, 'Region berhasil dibuat', 201);
+  }),
+
+  update: asyncHandler(async (req, res) => {
+    const data = await regionService.updateRegion(req.validated.params.id, req.validated.body);
+    response.success(res, data, 'Region berhasil diperbarui');
+  }),
+
+  remove: asyncHandler(async (req, res) => {
+    await regionService.deleteRegion(req.validated.params.id);
+    response.success(res, null, 'Region berhasil dihapus');
   }),
 });
 
-module.exports = createAuthController;
+module.exports = createRegionController;
