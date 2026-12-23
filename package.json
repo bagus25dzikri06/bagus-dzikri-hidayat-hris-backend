@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "db:pull:hr": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/hr -s hr --sg --cls --caseModel p --underscored --no-timestamps"
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -22,5 +23,10 @@
     "sequelize": "^6.37.8",
     "uuid": "^14.0.3",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^11.1.0",
+    "sequelize-auto": "^0.8.8",
+    "sequelize-cli": "^6.6.5"
   }
 }

@@ -4,7 +4,7 @@ process.env.TZ = 'UTC';
 const app = require('./app');
 const config = require('./config');
 const logger = require('./config/logger');
-const { sequelize } = require('./models');
+const { sequelize } = require('./database/models');
 
 const start = async () => {
   await sequelize.authenticate(); // raise failed jika koneksi ke db gagal

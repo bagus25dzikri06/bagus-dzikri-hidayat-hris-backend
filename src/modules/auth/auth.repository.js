@@ -2,7 +2,7 @@
 const { Op } = require('sequelize');
 const {
   sequelize, User, Role, Permission, UserRole, UserToken, OtpCode, AuditLog,
-} = require('../../models');
+} = require('../../database/models/account');
 
 // gunakan soft delete (deleted_at IS NULL)untuk user agar data tetep di keep di db
 // raw: true -> hasil berupa objek biasa (camelCase), bukan instance Sequelize.
@@ -13,6 +13,8 @@ const USER_ATTRS = [
 
 const AuthRepository = {
   // ---------- USER ----------
+  findByUserId: (userId) => User.findOne({ where: { userId }, attributes: USER_ATTRS, raw: true }),
+
   findByEmail: (email) => User.findOne({ where: { email }, attributes: USER_ATTRS, raw: true }),
 
   findByUsername: (username) => User.findOne({ where: { username }, attributes: USER_ATTRS, raw: true }),

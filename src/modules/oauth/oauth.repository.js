@@ -2,7 +2,7 @@
 const { Op } = require('sequelize');
 const {
   sequelize, User, Role, UserRole, OauthProvider, UserOauthAccount, OauthState,
-} = require('../../models');
+} = require('../../database/models/account');
 
 // Tanpa access_token / refresh_token / id_token / raw_profile
 const SAFE_ACCOUNT_ATTRS = [

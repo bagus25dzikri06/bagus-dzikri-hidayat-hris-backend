@@ -163,24 +163,24 @@ const createAuthService = (authRepository) => {
     },
 
     // RESET PASSWORD
-    async passwordReset({ email, newPassword }, meta = {}) {
-      const user = await authRepository.findByEmail(email);
-      if (!user) throw new AppError('Email tidak ditemukan', 404);
+    async passwordReset(userId, newPassword, meta = {}) {
+      const user = await authRepository.findByUserId(userId);
+      if (!user) throw new AppError('Akun tidak ditemukan', 403);
 
       const newPasswordHash = await argon2.hash(newPassword, config.argon2);
       await authRepository.resetPassword(user.userId, newPasswordHash)
 
+      
+      await issueOtp(user, 'PASSWORD_RESET')
       await authRepository.createAuditLog({
         userId: user.userId, action: 'PASSWORD_RESET', status: 'SUCCESS', ipAddress: meta.ip,
       });
-      return { message: 'Reset password berhasil' };
+      return { message: `OTP baru telah dikirim untuk reset password` }
     },
 
     // UPDATE PASSWORD
-    async passwordChange({ userId }, meta = {}) {
-      const { password, newPassword } = req.body
-
-      const user = await authRepository.findUserById(userId);
+    async passwordChange(userId, password, newPassword, meta = {}) {
+      const user = await authRepository.findByUserId(userId);
       if (!user) throw new AppError('Akun tidak ditemukan', 403);
 
       const isMatch = await argon2.verify(user.passwordHash, password);

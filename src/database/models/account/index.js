@@ -1,6 +1,6 @@
 // src/models/index.js
 const { DataTypes } = require('sequelize');
-const sequelize = require('../config/db');
+const sequelize = require('../../../config/db');
 
 const User = require('./user.model')(sequelize, DataTypes);
 const Role = require('./role.model')(sequelize, DataTypes);

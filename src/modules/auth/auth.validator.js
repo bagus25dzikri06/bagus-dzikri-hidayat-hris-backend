@@ -1,5 +1,6 @@
 // src/modules/auth/auth.validator.js
-const { z } = require('zod');
+
+const { z } = require("zod");
 
 // kita gunakan zod untuk validasi saat datang data dari depan
 const PURPOSES = ['EMAIL_VERIFY', 'PASSWORD_RESET', 'TWO_FACTOR', 'PIN_SETUP', 'PIN_RESET'];
@@ -12,6 +13,10 @@ const email = z
   .max(150, 'email maksimal 150 karakter');
 
 const purpose = z.enum(PURPOSES, { required_error: 'purpose wajib diisi' });
+
+const userIdParam = z.object({
+  userId: z.uuid(),
+});
 
 const signupSchema = z.object({
   username: z
@@ -29,14 +34,6 @@ const signupSchema = z.object({
     .string({ required_error: 'fullName wajib diisi' })
     .min(2, 'fullName minimal 2 karakter')
     .max(200, 'fullName maksimal 200 karakter'),
-});
-
-const updatePasswordSchema = z.object({
-  newPassword: z
-    .string({ required_error: 'password wajib diisi' })
-    .min(8, 'password minimal 8 karakter')
-    .max(100, 'password maksimal 100 karakter')
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'password harus mengandung huruf besar, huruf kecil, dan angka'),
 });
 
 const loginSchema = z.object({
@@ -65,4 +62,18 @@ const listUsersQuery = z.object({
   search: z.string().trim().optional(),
 });
 
-module.exports = { signupSchema, loginSchema, updatePasswordSchema, resetPasswordSchema: updatePasswordSchema, sendOtpSchema, verifyOtpSchema, refreshSchema: tokenBody, logoutSchema: tokenBody, listUsersQuery };
+const updatePasswordSchema = z
+  .object({
+    password: z.string().min(1),
+    newPassword: z
+      .string()
+      .min(8, "Password must contain at least 8 characters")
+      .max(128)
+  })
+
+const resetPasswordSchema = z.object({
+  email: z.string({ required_error: 'email wajib diisi' }).trim().min(1, 'email wajib diisi'),
+  newPassword: z.string({ required_error: 'password baru wajib diisi' }).min(1, 'password baru wajib diisi'),
+});
+
+module.exports = { signupSchema, loginSchema, userIdParam, updatePasswordSchema, resetPasswordSchema, sendOtpSchema, verifyOtpSchema, refreshSchema: tokenBody, logoutSchema: tokenBody, listUsersQuery };
