@@ -6,7 +6,7 @@ const createCountryService = (locationRepository) => {
 
   const findOrFail = async (locationId) => {
     const location = await locationRepository.findById(locationId);
-    if (!location) throw new AppError('Country tidak ditemukan', 404);
+    if (!location) throw new AppError('Location tidak ditemukan', 404);
     return location;
   };
 
@@ -43,24 +43,24 @@ const createCountryService = (locationRepository) => {
 
     createLocation: (data) => locationRepository.create(data),
 
-    async updateLocation(countryId, data) {
-      findOrFail(data.country_id)
+    async updateLocation(locationId, data) {
+      findOrFail(data.location_id)
 
-      await locationRepository.update(countryId, data);
-      return { message: 'Update country berhasil' };
+      await locationRepository.update(locationId, data);
+      return { message: 'Update location berhasil' };
     },
 
-    async deleteLocation(countryId) {
-      const used = await locationRepository.countCountries(countryId);
-      if (used) throw new AppError(`Location masih tersedia di ${used} country`, 409);
+    async deleteLocation(locationId) {
+      const used = await locationRepository.countLocations(locationId);
+      if (used) throw new AppError(`Masih ada ${used} department yang berlokasi di sini`, 409);
 
-      await locationRepository.remove(countryId);
-      return { message: 'Delete country berhasil' };
+      await locationRepository.remove(locationId);
+      return { message: 'Delete location berhasil' };
     },
 
     async getLocationById(locationId) {
-      const location = await locationRepository.findByIdWithCountries(locationId);
-      if (!location) throw new AppError('Country tidak ditemukan', 404);
+      const location = await locationRepository.findById(locationId);
+      if (!location) throw new AppError('Location tidak ditemukan', 404);
       return location;
     },
   };

@@ -1,6 +1,6 @@
 // src/modules/country/country.repository.js
-const { Op } = require('sequelize');
-const { Country, Region } = require('../../database/models');
+const { Op, where } = require('sequelize');
+const { Country, Region, Location } = require('../../database/models');
 
 const CountryRepository = {
   
@@ -18,11 +18,15 @@ const CountryRepository = {
   },
 
   findById: (countryId) => Country.findOne({
-    country_id: countryId
+    where: {
+      country_id: countryId
+    }
   }, { raw: true }),
 
   findByName: (countryName) => Country.findOne({
-    country_name: countryName
+    where: {
+      country_name: countryName
+    }
   }, { raw: true }),
 
   async create(data) {
@@ -37,6 +41,8 @@ const CountryRepository = {
   async remove(countryId) {
     await Country.destroy({ where: { country_id: countryId } });
   },
+
+  countCountries: (countryId) => Location.count({ where: { country_id: countryId } }),
 
   findByIdWithRegions: (countryId) =>
     Country.findOne({

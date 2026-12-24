@@ -2,31 +2,41 @@
 const { response } = require('../../shared/utils/response');
 const asyncHandler = require('../../shared/utils/asyncHandler');
 
-const createCountryController = (countryService) => ({
-  getAll: asyncHandler(async (req, res) => {
-    const { data, pagination } = await countryService.getCountries(req.validated.query);
+const createLocationController = (locationService) => ({
+  getAllByCity: asyncHandler(async (req, res) => {
+    const { data, pagination } = await locationService.getLocationsByCity(req.validated.query);
+    response.paginate(res, data, pagination);
+  }),
+
+  getAllByAddress: asyncHandler(async (req, res) => {
+    const { data, pagination } = await locationService.getLocationsByAddress(req.validated.query);
+    response.paginate(res, data, pagination);
+  }),
+
+  getAllByStateProvince: asyncHandler(async (req, res) => {
+    const { data, pagination } = await locationService.getLocationsByStateProvince(req.validated.query);
     response.paginate(res, data, pagination);
   }),
 
   getById: asyncHandler(async (req, res) => {
-    const data = await countryService.getCountryById(req.validated.params.id);
+    const data = await locationService.getLocationById(req.validated.params.id);
     response.success(res, data);
   }),
 
   create: asyncHandler(async (req, res) => {
-    const data = await countryService.createCountry(req.validated.body);
-    response.success(res, data, 'Country berhasil dibuat', 201);
+    const data = await locationService.createLocation(req.validated.body);
+    response.success(res, data, 'Location berhasil dibuat', 201);
   }),
 
   update: asyncHandler(async (req, res) => {
-    const data = await countryService.updateCountry(req.validated.params.id, req.validated.body);
-    response.success(res, data, 'Country berhasil diperbarui');
+    const data = await locationService.updateLocation(req.validated.params.id, req.validated.body);
+    response.success(res, data, 'Location berhasil diperbarui');
   }),
 
   remove: asyncHandler(async (req, res) => {
-    await countryService.deleteCountry(req.validated.params.id);
-    response.success(res, null, 'Country berhasil dihapus');
+    await locationService.deleteLocation(req.validated.params.id);
+    response.success(res, null, 'Location berhasil dihapus');
   }),
 });
 
-module.exports = createCountryController;
+module.exports = createLocationController;

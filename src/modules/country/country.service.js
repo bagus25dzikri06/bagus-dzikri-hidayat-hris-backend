@@ -31,12 +31,15 @@ const createCountryService = (countryRepository) => {
     },
 
     async deleteCountry(countryId) {
+      const used = await countryRepository.countCountries(countryId);
+      if (used) throw new AppError(`Country ini masih memiliki ${used} location`, 409);
+
       await countryRepository.remove(countryId);
       return { message: 'Delete country berhasil' };
     },
 
     async getCountryById(countryId) {
-      const country = await countryRepository.findByIdWithCountries(countryId);
+      const country = await countryRepository.findById(countryId);
       if (!country) throw new AppError('Country tidak ditemukan', 404);
       return country;
     },

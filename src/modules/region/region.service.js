@@ -39,7 +39,7 @@ const createRegionService = (regionRepository) => {
     },
 
     async getRegionById(regionId) {
-      const region = await regionRepository.findByIdWithCountries(regionId);
+      const region = await regionRepository.findById(regionId);
       if (!region) throw new AppError('Region tidak ditemukan', 404);
       return region;
     },

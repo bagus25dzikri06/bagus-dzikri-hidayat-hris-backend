@@ -18,11 +18,15 @@ const RegionRepository = {
   },
 
   findById: (regionId) => Region.findOne({
-    region_id: regionId
+    where: {
+      region_id: regionId
+    }
   }, { raw: true }),
 
   findByName: (regionName) => Region.findOne({
-    region_name: regionName
+    where: {
+      region_name: regionName
+    }
   }, { raw: true }),
 
   async create(data) {

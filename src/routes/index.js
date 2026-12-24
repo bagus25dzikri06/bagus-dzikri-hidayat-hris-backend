@@ -7,5 +7,7 @@ router.use('/auth', require('../modules/auth'));
 
 router.use('/region', require('../modules/region'))
 router.use('/country', require('../modules/country'))
+router.use('/location', require('../modules/location'))
+router.use('/department', require('../modules/department'))
 
 module.exports = router;

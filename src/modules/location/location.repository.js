@@ -44,11 +44,15 @@ const LocationRepository = {
   },
 
   findById: (locationId) => Location.findOne({
-    location_id: locationId
+    where: {
+      location_id: locationId
+    }
   }, { raw: true }),
 
   findByName: (locationName) => Location.findOne({
-    location_name: locationName
+    where: {
+      location_name: locationName
+    }
   }, { raw: true }),
 
   async create(data) {
@@ -64,7 +68,7 @@ const LocationRepository = {
     await Location.destroy({ where: { location_id: locationId } });
   },
 
-  countCountries: (countryId) => Location.count({ where: { country_id: countryId } }),
+  countLocations: (locationId) => Department.count({ where: { location_id: locationId } }),
 
   findByIdWithCountries: (locationId) =>
     Location.findOne({

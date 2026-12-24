@@ -11,7 +11,7 @@ const countryName = z
   .string({ error: (iss) => (iss.input === undefined ? 'country_name wajib diisi' : 'country_name harus berupa teks') })
   .trim()
   .min(1, 'country_name tidak boleh kosong')
-  .max(25, 'country_name maksimal 25 karakter');
+  .max(40, 'country_name maksimal 40 karakter');
 
 const countryIdParam = z.object({
   id: z
@@ -25,7 +25,7 @@ const listCountriesQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().optional(),
-  sortBy: z.enum(['country_id', 'country_name']).default('region_id'),
+  sortBy: z.enum(['country_id', 'country_name']).default('country_id'),
   order: z.enum(['asc', 'desc']).default('asc'),
 });
 

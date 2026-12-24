@@ -1,0 +1,27 @@
+// src/modules/region/region.route.js
+const express = require('express');
+
+const DepartmentRepository = require('./employee.repository');
+const createDepartmentService = require('./employee.service');
+const createDepartmentController = require('./employee.controller');
+const schemas = require('./employee.validator');
+
+const AuthRepository = require('../auth/auth.repository');
+const createAuthenticate = require('../../shared/middlewares/authenticate');
+const authorize = require('../../shared/middlewares/authorize');
+const validate = require('../../shared/middlewares/validate');
+
+const departmentService = createDepartmentService(DepartmentRepository);
+const departmentController = createDepartmentController(departmentService);
+const authenticate = createAuthenticate(AuthRepository);
+
+const router = express.Router();
+
+router.get('/', validate({ query: schemas.listDepartmentsQuery }), departmentController.getAll);
+router.get('/:id', validate({ params: schemas.departmentIdParam }), departmentController.getById);
+router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createDepartmentSchema }), departmentController.create);
+
+router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.departmentIdParam, body: schemas.updateDepartmentSchema }), departmentController.update);
+router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.departmentIdParam }), departmentController.remove);
+
+module.exports = router;
