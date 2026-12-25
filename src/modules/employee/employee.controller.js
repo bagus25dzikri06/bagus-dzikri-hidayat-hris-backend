@@ -2,31 +2,31 @@
 const { response } = require('../../shared/utils/response');
 const asyncHandler = require('../../shared/utils/asyncHandler');
 
-const createDepartmentController = (departmentService) => ({
+const createEmployeeController = (employeeService) => ({
   getAll: asyncHandler(async (req, res) => {
-    const { data, pagination } = await departmentService.getDepartments(req.validated.query);
+    const { data, pagination } = await employeeService.getEmployees(req.validated.query);
     response.paginate(res, data, pagination);
   }),
 
   getById: asyncHandler(async (req, res) => {
-    const data = await departmentService.getDepartmentById(req.validated.params.id);
+    const data = await employeeService.getEmployeeById(req.validated.params.id);
     response.success(res, data);
   }),
 
   create: asyncHandler(async (req, res) => {
-    const data = await departmentService.createDepartment(req.validated.body);
-    response.success(res, data, 'Department berhasil dibuat', 201);
+    const data = await employeeService.createEmployee(req.validated.body);
+    response.success(res, data, 'Employee berhasil dibuat', 201);
   }),
 
   update: asyncHandler(async (req, res) => {
-    const data = await departmentService.updateDepartment(req.validated.params.id, req.validated.body);
-    response.success(res, data, 'Department berhasil diperbarui');
+    const data = await employeeService.updateEmployee(req.validated.params.id, req.validated.body);
+    response.success(res, data, 'Employee berhasil diperbarui');
   }),
 
   remove: asyncHandler(async (req, res) => {
-    await departmentService.deleteDepartment(req.validated.params.id);
-    response.success(res, null, 'Department berhasil dihapus');
+    await employeeService.deleteEmployee(req.validated.params.id);
+    response.success(res, null, 'Employee berhasil dihapus');
   }),
 });
 
-module.exports = createDepartmentController;
+module.exports = createEmployeeController;

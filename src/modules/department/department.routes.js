@@ -19,9 +19,13 @@ const router = express.Router();
 
 router.get('/', validate({ query: schemas.listDepartmentsQuery }), departmentController.getAll);
 router.get('/:id', validate({ params: schemas.departmentIdParam }), departmentController.getById);
-router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createDepartmentSchema }), departmentController.create);
+router.post('/', authenticate, validate({ body: schemas.createDepartmentSchema }), departmentController.create);
 
-router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.departmentIdParam, body: schemas.updateDepartmentSchema }), departmentController.update);
-router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.departmentIdParam }), departmentController.remove);
+router.put('/:id', authenticate, validate({ params: schemas.departmentIdParam, body: schemas.updateDepartmentSchema }), departmentController.update);
+router.delete('/:id', authenticate, validate({ params: schemas.departmentIdParam }), departmentController.remove);
+//router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createDepartmentSchema }), departmentController.create);
+
+//router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.departmentIdParam, body: schemas.updateDepartmentSchema }), departmentController.update);
+//router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.departmentIdParam }), departmentController.remove);
 
 module.exports = router;

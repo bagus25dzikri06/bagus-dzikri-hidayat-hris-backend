@@ -1,33 +1,75 @@
 // src/modules/region/region.validator.js 
 const { z } = require('zod');
 
-const departmentName = z
-  .string({ error: (iss) => (iss.input === undefined ? 'department_name wajib diisi' : 'department_name harus berupa teks') })
+const employeeFirstName = z
+  .string({ error: (iss) => (iss.input === undefined ? 'first_name wajib diisi' : 'first_name harus berupa teks') })
   .trim()
-  .min(1, 'department_name tidak boleh kosong')
-  .max(30, 'department_name maksimal 40 karakter');
+  .min(1, 'first_name tidak boleh kosong')
+  .max(20, 'first_name maksimal 20 karakter');
 
-const departmentIdParam = z.object({
+const employeeLastName = z
+  .string({ error: (iss) => (iss.input === undefined ? 'last_name wajib diisi' : 'last_name harus berupa teks') })
+  .trim()
+  .min(1, 'last_name tidak boleh kosong')
+  .max(25, 'last_name maksimal 25 karakter');
+
+const employeeEmail = z
+  .string({ error: (iss) => (iss.input === undefined ? 'email wajib diisi' : 'email harus berupa teks') })
+  .trim()
+  .min(1, 'email tidak boleh kosong')
+  .max(100, 'email maksimal 100 karakter');
+
+const employeePhoneNumber = z
+  .string({ error: (iss) => (iss.input === undefined ? 'phone_number wajib diisi' : 'phone_number harus berupa teks') })
+  .trim()
+  .min(1, 'phone_number tidak boleh kosong')
+  .max(20, 'phone_number maksimal 20 karakter');
+
+const employmentStatus = z.string().min(1).max(20, 'employment_status maksimal 20 karakter');
+
+const employmentType = z.string().min(1).max(20, 'employment_type maksimal 20 karakter');
+
+const employeeIdParam = z.object({
   id: z.coerce.number().int()
 });
 
-const listDepartmentsQuery = z.object({
+const listEmployeeQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().optional(),
-  sortBy: z.enum(['department_id', 'department_name']).default('department_id'),
+  sortBy: z.enum(['employee_id', 'first_name']).default('employee_id'),
   order: z.enum(['asc', 'desc']).default('asc'),
 });
 
-const createDepartmentSchema = z.strictObject({ 
-  department_id: z.coerce.number().int().min(1),
-  department_name: departmentName,
-  location_id: z.coerce.number().int()
+const createEmployeeSchema = z.strictObject({ 
+  employee_id: z.coerce.number().int().min(1),
+  first_name: employeeFirstName,
+  last_name: employeeLastName,
+  email: employeeEmail,
+  phone_number: employeePhoneNumber,
+  hire_date: z.coerce.date(),
+  job_id: z.coerce.number().int().positive().nullable(),
+  salary: z.coerce.number().multipleOf(0.01),
+  manager_id: z.coerce.number().int().positive().nullable(),
+  department_id: z.coerce.number().int().positive().nullable(),
+  employment_status: employmentStatus,
+  employment_type: employmentType,
+  termination_date: z.coerce.date()
 });
-const updateDepartmentSchema = z.strictObject({
-  department_id: z.coerce.number().int().min(1),
-  department_name: departmentName,
-  location_id: z.coerce.number().int()
+const updateEmployeeSchema = z.strictObject({
+  employee_id: z.coerce.number().int().min(1),
+  first_name: employeeFirstName,
+  last_name: employeeLastName,
+  email: employeeEmail,
+  phone_number: employeePhoneNumber,
+  hire_date: z.coerce.date(),
+  job_id: z.coerce.number().int().positive().nullable(),
+  salary: z.coerce.number().multipleOf(0.01),
+  manager_id: z.coerce.number().int().positive().nullable(),
+  department_id: z.coerce.number().int().positive().nullable(),
+  employment_status: employmentStatus,
+  employment_type: employmentType,
+  termination_date: z.coerce.date()
 });
 
-module.exports = { departmentIdParam, listDepartmentsQuery, createDepartmentSchema, updateDepartmentSchema };
+module.exports = { employeeIdParam, listEmployeeQuery, createEmployeeSchema, updateEmployeeSchema };

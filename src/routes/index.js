@@ -9,5 +9,7 @@ router.use('/region', require('../modules/region'))
 router.use('/country', require('../modules/country'))
 router.use('/location', require('../modules/location'))
 router.use('/department', require('../modules/department'))
+router.use('/job', require('../modules/job'))
+router.use('/employee', require('../modules/employee'))
 
 module.exports = router;

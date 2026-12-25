@@ -2,17 +2,17 @@
 const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
-const createDepartmentService = (departmentRepository) => {
+const createEmployeeService = (employeeRepository) => {
 
-  const findOrFail = async (departmentId) => {
-    const department = await departmentRepository.findById(departmentId);
-    if (!department) throw new AppError('Department tidak ditemukan', 404);
-    return department;
+  const findOrFail = async (employeeId) => {
+    const employee = await employeeRepository.findById(employeeId);
+    if (!employee) throw new AppError('Employee tidak ditemukan', 404);
+    return employee;
   };
 
   return {
-    async getDepartments(query) {
-      const { rows, count } = await departmentRepository.findAll(query);
+    async getEmployees(query) {
+      const { rows, count } = await employeeRepository.findAll(query);
       const { page, limit } = query;
       const totalPages = Math.ceil(count / limit);
       return {
@@ -21,26 +21,29 @@ const createDepartmentService = (departmentRepository) => {
       };
     },
 
-    createDepartment: (data) => departmentRepository.create(data),
+    createEmployee: (data) => employeeRepository.create(data),
 
-    async updateDepartment(departmentId, data) {
-      findOrFail(data.department_id)
+    async updateEmployee(employeeId, data) {
+      findOrFail(data.employee_id)
 
-      await departmentRepository.update(departmentId, data);
-      return { message: 'Update department berhasil' };
+      await employeeRepository.update(employeeId, data);
+      return { message: 'Update employee berhasil' };
     },
 
-    async deleteDepartment(departmentId) {
-      await departmentRepository.remove(departmentId);
-      return { message: 'Delete department berhasil' };
+    async deleteEmployee(employeeId) {
+      const used = await employeeRepository.countEmployees(employeeId);
+      if (used) throw new AppError(`Employee ini masih menjadi manager bagi ${used} employee lain`, 409);
+
+      await employeeRepository.remove(employeeId);
+      return { message: 'Delete employee berhasil' };
     },
 
-    async getDepartmentById(departmentId) {
-      const department = await departmentRepository.findById(departmentId);
-      if (!department) throw new AppError('Department tidak ditemukan', 404);
-      return department;
+    async getEmployeeById(employeeId) {
+      const employee = await employeeRepository.findById(employeeId);
+      if (!employee) throw new AppError('Employee tidak ditemukan', 404);
+      return employee;
     },
   };
 };
 
-module.exports = createDepartmentService;
+module.exports = createEmployeeService;

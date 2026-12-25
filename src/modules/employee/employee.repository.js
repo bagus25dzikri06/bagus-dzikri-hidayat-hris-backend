@@ -1,17 +1,16 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
 const { Department, Employee } = require('../../database/models');
+const AppError = require('../../shared/utils/AppError');
 
-const DepartmentRepository = {
+const EmployeeRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
+    const where = {};
+    if (search) where.first_name = { [Op.iLike]: `%${search}%` };
+
     return Employee.findAndCountAll({
-      where: {
-        [Op.or]: [
-          { first_name: { [Op.iLike]: `%${search}%` } },
-          { last_name: { [Op.iLike]: `%${search}%` } }
-        ]
-      },
+      where,
       limit,
       offset: (page - 1) * limit,
       order: [[sortBy, order.toUpperCase()]],
@@ -32,8 +31,20 @@ const DepartmentRepository = {
   }, { raw: true }),
 
   async create(data) {
-    const department = await Employee.create(data);
-    return department.get({ plain: true });
+    const employmentStatus = ['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED','TERMINATED'],
+    employmentType = ['PERMANENT', 'CONTRACT', 'INTERN', 'PROBATION'],
+    employee = await Employee.create(data)
+
+    if (employee.salary <= 0) {
+      throw new AppError('Gaji harus lebih dari 0', 404)
+    }
+    if (employmentStatus.includes(employee.employment_status) === false) {
+      throw new AppError('Status pekerjaan tidak terdaftar', 404)
+    }
+    if (employmentType.includes(employee.employment_type) === false) {
+      throw new AppError('Jenis pekerjaan tidak terdaftar', 404)
+    }
+    return employee.get({ plain: true });
   },
 
   async update(employeeId, data) {
@@ -43,6 +54,8 @@ const DepartmentRepository = {
   async remove(employeeId) {
     await Employee.destroy({ where: { employee_id: employeeId } });
   },
+
+  countEmployees: (managerId) => Employee.count({ where: { manager_id: managerId } }),
 
   findByIdWithDepartment: (employeeId) =>
     Employee.findOne({
@@ -59,4 +72,4 @@ const DepartmentRepository = {
     }),
 };
 
-module.exports = DepartmentRepository;
+module.exports = EmployeeRepository;

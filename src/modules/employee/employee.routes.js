@@ -1,9 +1,9 @@
 // src/modules/region/region.route.js
 const express = require('express');
 
-const DepartmentRepository = require('./employee.repository');
-const createDepartmentService = require('./employee.service');
-const createDepartmentController = require('./employee.controller');
+const EmployeeRepository = require('./employee.repository');
+const createEmployeeService = require('./employee.service');
+const createEmployeeController = require('./employee.controller');
 const schemas = require('./employee.validator');
 
 const AuthRepository = require('../auth/auth.repository');
@@ -11,17 +11,21 @@ const createAuthenticate = require('../../shared/middlewares/authenticate');
 const authorize = require('../../shared/middlewares/authorize');
 const validate = require('../../shared/middlewares/validate');
 
-const departmentService = createDepartmentService(DepartmentRepository);
-const departmentController = createDepartmentController(departmentService);
+const employeeService = createEmployeeService(EmployeeRepository);
+const employeeController = createEmployeeController(employeeService);
 const authenticate = createAuthenticate(AuthRepository);
 
 const router = express.Router();
 
-router.get('/', validate({ query: schemas.listDepartmentsQuery }), departmentController.getAll);
-router.get('/:id', validate({ params: schemas.departmentIdParam }), departmentController.getById);
-router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createDepartmentSchema }), departmentController.create);
+router.get('/', validate({ query: schemas.listEmployeeQuery }), employeeController.getAll);
+router.get('/:id', validate({ params: schemas.employeeIdParam }), employeeController.getById);
+router.post('/', authenticate, validate({ body: schemas.createEmployeeSchema }), employeeController.create);
 
-router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.departmentIdParam, body: schemas.updateDepartmentSchema }), departmentController.update);
-router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.departmentIdParam }), departmentController.remove);
+router.put('/:id', authenticate, validate({ params: schemas.employeeIdParam, body: schemas.updateEmployeeSchema }), employeeController.update);
+router.delete('/:id', authenticate, validate({ params: schemas.employeeIdParam }), employeeController.remove);
+//router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createEmployeeSchema }), employeeController.create);
+
+//router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.employeeIdParam, body: schemas.updateEmployeeSchema }), employeeController.update);
+//router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.employeeIdParam }), employeeController.remove);
 
 module.exports = router;
