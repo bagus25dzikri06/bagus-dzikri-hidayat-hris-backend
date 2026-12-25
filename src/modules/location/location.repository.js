@@ -1,6 +1,6 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
-const { Location, Country } = require('../../database/models');
+const { Location } = require('../../database/models');
 
 const LocationRepository = {
   
@@ -67,8 +67,6 @@ const LocationRepository = {
   async remove(locationId) {
     await Location.destroy({ where: { location_id: locationId } });
   },
-
-  countLocations: (locationId) => Department.count({ where: { location_id: locationId } }),
 
   findByIdWithCountries: (locationId) =>
     Location.findOne({

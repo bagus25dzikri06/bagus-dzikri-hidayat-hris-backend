@@ -3,13 +3,6 @@ const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
 const createDepartmentService = (departmentRepository) => {
-
-  const findOrFail = async (departmentId) => {
-    const department = await departmentRepository.findById(departmentId);
-    if (!department) throw new AppError('Department tidak ditemukan', 404);
-    return department;
-  };
-
   return {
     async getDepartments(query) {
       const { rows, count } = await departmentRepository.findAll(query);
@@ -21,16 +14,25 @@ const createDepartmentService = (departmentRepository) => {
       };
     },
 
-    createDepartment: (data) => departmentRepository.create(data),
+    async createDepartment(data) {
+      const location = await departmentRepository.findLocationById(data.location_id);
+      if (!location) throw new AppError('Location tidak ditemukan', 409);
+      
+      departmentRepository.create(data)
+    },
 
     async updateDepartment(departmentId, data) {
-      findOrFail(data.department_id)
+      const department = await departmentRepository.findById(departmentId);
+      if (!department) throw new AppError('Department tidak ditemukan', 409);
 
       await departmentRepository.update(departmentId, data);
       return { message: 'Update department berhasil' };
     },
 
     async deleteDepartment(departmentId) {
+      const used = await departmentRepository.countLocations(departmentId);
+      if (used) throw new AppError(`Department ini masih memiliki cabang di ${used} location`, 409);
+
       await departmentRepository.remove(departmentId);
       return { message: 'Delete department berhasil' };
     },

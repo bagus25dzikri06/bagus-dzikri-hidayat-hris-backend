@@ -3,13 +3,6 @@ const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
 const createRegionService = (regionRepository) => {
-
-  const findOrFail = async (regionId) => {
-    const region = await regionRepository.findById(regionId);
-    if (!region) throw new AppError('Region tidak ditemukan', 404);
-    return region;
-  };
-
   return {
     async getRegions(query) {
       const { rows, count } = await regionRepository.findAll(query);
@@ -21,10 +14,16 @@ const createRegionService = (regionRepository) => {
       };
     },
 
-    createRegion: (data) => regionRepository.create(data),
+    async createRegion(data) {
+      const region = await regionRepository.findById(data.region_id);
+      if (region) throw new AppError('Region sudah tersedia', 409);
+      
+      regionRepository.create(data)
+    },
 
     async updateRegion(regionId, data) {
-      findOrFail(data.region_id)
+      const region = await regionRepository.findById(regionId);
+      if (!region) throw new AppError('Region tidak ditemukan', 409);
 
       await regionRepository.update(regionId, data);
       return { message: 'Update region berhasil' };

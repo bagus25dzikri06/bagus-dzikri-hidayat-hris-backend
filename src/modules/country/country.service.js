@@ -3,13 +3,6 @@ const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
 const createCountryService = (countryRepository) => {
-
-  const findOrFail = async (countryId) => {
-    const country = await countryRepository.findById(countryId);
-    if (!country) throw new AppError('Country tidak ditemukan', 404);
-    return country;
-  };
-
   return {
     async getCountries(query) {
       const { rows, count } = await countryRepository.findAll(query);
@@ -21,10 +14,16 @@ const createCountryService = (countryRepository) => {
       };
     },
 
-    createCountry: (data) => countryRepository.create(data),
+    async createCountry(data) {
+      const region = await countryRepository.findRegionById(data.region_id);
+      if (!region) throw new AppError('Region tidak ditemukan', 409);
+      
+      countryRepository.create(data)
+    },
 
     async updateCountry(countryId, data) {
-      findOrFail(data.country_id)
+      const country = await countryRepository.findById(countryId);
+      if (!country) throw new AppError('Country tidak ditemukan', 409);
 
       await countryRepository.update(countryId, data);
       return { message: 'Update country berhasil' };

@@ -3,13 +3,6 @@ const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
 const createJobService = (jobRepository) => {
-
-  const findOrFail = async (jobId) => {
-    const job = await jobRepository.findById(jobId);
-    if (!job) throw new AppError('Job tidak ditemukan', 404);
-    return job;
-  };
-
   return {
     async getJobs(query) {
       const { rows, count } = await jobRepository.findAll(query);
@@ -21,16 +14,25 @@ const createJobService = (jobRepository) => {
       };
     },
 
-    createJob: (data) => jobRepository.create(data),
+    async createJob(data) {
+      const job = await jobRepository.findById(data.job_id);
+      if (job) throw new AppError('Job sudah tersedia', 409);
+      
+      jobRepository.create(data)
+    },
 
     async updateJob(jobId, data) {
-      findOrFail(data.job_id)
+      const job = await jobRepository.findById(jobId);
+      if (!job) throw new AppError('Job tidak ditemukan', 409);
 
       await jobRepository.update(jobId, data);
       return { message: 'Update job berhasil' };
     },
 
     async deleteJob(jobId) {
+      const job = await jobRepository.findById(jobId);
+      if (!job) throw new AppError('Job tidak ditemukan', 409);
+
       await jobRepository.remove(jobId);
       return { message: 'Delete job berhasil' };
     },

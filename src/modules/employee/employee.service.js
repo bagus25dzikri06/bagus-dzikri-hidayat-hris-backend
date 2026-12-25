@@ -3,13 +3,6 @@ const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
 const createEmployeeService = (employeeRepository) => {
-
-  const findOrFail = async (employeeId) => {
-    const employee = await employeeRepository.findById(employeeId);
-    if (!employee) throw new AppError('Employee tidak ditemukan', 404);
-    return employee;
-  };
-
   return {
     async getEmployees(query) {
       const { rows, count } = await employeeRepository.findAll(query);
@@ -21,10 +14,16 @@ const createEmployeeService = (employeeRepository) => {
       };
     },
 
-    createEmployee: (data) => employeeRepository.create(data),
+    async createEmployee(data) {
+      const employee = await employeeRepository.findById(data.employee_id);
+      if (employee) throw new AppError('Data employee/manager sudah tersedia', 409);
+      
+      employeeRepository.create(data)
+    },
 
     async updateEmployee(employeeId, data) {
-      findOrFail(data.employee_id)
+      const employee = await employeeRepository.findById(employeeId);
+      if (!employee) throw new AppError('Employee tidak ditemukan', 409);
 
       await employeeRepository.update(employeeId, data);
       return { message: 'Update employee berhasil' };

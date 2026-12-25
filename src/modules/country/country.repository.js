@@ -1,5 +1,5 @@
 // src/modules/country/country.repository.js
-const { Op, where } = require('sequelize');
+const { Op } = require('sequelize');
 const { Country, Region, Location } = require('../../database/models');
 
 const CountryRepository = {
@@ -26,6 +26,12 @@ const CountryRepository = {
   findByName: (countryName) => Country.findOne({
     where: {
       country_name: countryName
+    }
+  }, { raw: true }),
+
+  findRegionById: (regionId) => Region.findOne({
+    where: {
+      region_id: regionId
     }
   }, { raw: true }),
 

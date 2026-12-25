@@ -1,6 +1,6 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
-const { Department, Location, Country } = require('../../database/models');
+const { Department, Location } = require('../../database/models');
 
 const DepartmentRepository = {
   
@@ -28,6 +28,14 @@ const DepartmentRepository = {
       department_name: departmentName
     }
   }, { raw: true }),
+
+  findLocationById: (locationId) => Location.findOne({
+    where: {
+      location_id: locationId
+    }
+  }, { raw: true }),
+
+  countLocations: (locationId) => Department.count({ where: { location_id: locationId } }),
 
   async create(data) {
     const department = await Department.create(data);
