@@ -15,6 +15,8 @@ const createCountryService = (countryRepository) => {
     },
 
     async createCountry(data) {
+      const country = await countryRepository.findById(data.country_id);
+      if (country) throw new AppError('Country sudah tersedia', 409);
       const region = await countryRepository.findRegionById(data.region_id);
       if (!region) throw new AppError('Region tidak ditemukan', 409);
       

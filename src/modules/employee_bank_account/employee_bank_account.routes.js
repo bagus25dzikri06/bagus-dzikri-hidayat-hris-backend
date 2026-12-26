@@ -1,9 +1,9 @@
 // src/modules/region/region.route.js
 const express = require('express');
 
-const EmployeeRepository = require('./employee.repository');
-const createEmployeeService = require('./employee_bank_account.service');
-const createEmployeeController = require('./employee.controller');
+const EmployeeBankAccountRepository = require('./employee_bank_account.repository');
+const createEmployeeBankAccountService = require('./employee_bank_account.service');
+const createEmployeeBankAccountController = require('./employee_bank_account.controller');
 const schemas = require('./employee_bank_account.validator');
 
 const AuthRepository = require('../auth/auth.repository');
@@ -11,21 +11,25 @@ const createAuthenticate = require('../../shared/middlewares/authenticate');
 const authorize = require('../../shared/middlewares/authorize');
 const validate = require('../../shared/middlewares/validate');
 
-const employeeService = createEmployeeService(EmployeeRepository);
-const employeeController = createEmployeeController(employeeService);
+const employeeBankAccountService = createEmployeeBankAccountService(EmployeeBankAccountRepository);
+const employeeBankAccountController = createEmployeeBankAccountController(employeeBankAccountService);
 const authenticate = createAuthenticate(AuthRepository);
 
 const router = express.Router();
 
-router.get('/', validate({ query: schemas.listEmployeeQuery }), employeeController.getAll);
-router.get('/:id', validate({ params: schemas.employeeIdParam }), employeeController.getById);
-router.post('/', authenticate, validate({ body: schemas.createEmployeeSchema }), employeeController.create);
+router.get('/', authenticate, validate({ query: schemas.listBankAccountQuery }), employeeBankAccountController.getAll);
+router.get('/bank', authenticate, validate({ query: schemas.listBankAccountQuery }), employeeBankAccountController.getAllByBank);
+router.get('/:id', authenticate, validate({ params: schemas.bankAccountIdParam }), employeeBankAccountController.getById);
+router.post('/', authenticate, validate({ body: schemas.createBankAccountSchema }), employeeBankAccountController.create);
 
-router.put('/:id', authenticate, validate({ params: schemas.employeeIdParam, body: schemas.updateEmployeeSchema }), employeeController.update);
-router.delete('/:id', authenticate, validate({ params: schemas.employeeIdParam }), employeeController.remove);
-//router.post('/', authenticate, authorize('dept:add'), validate({ body: schemas.createEmployeeSchema }), employeeController.create);
+router.put('/:id', authenticate, validate({ params: schemas.bankAccountIdParam, body: schemas.updateBankAccountSchema }), employeeBankAccountController.update);
+router.delete('/:id', authenticate, validate({ params: schemas.bankAccountIdParam }), employeeBankAccountController.remove);
+/*router.get('/', authenticate, authorize('emp:read'), validate({ query: schemas.listBankAccountQuery }), employeeBankAccountController.getAll);
+router.get('/bank', authenticate, authorize('emp:read'), validate({ query: schemas.listBankAccountQuery }), employeeBankAccountController.getAllByBank);
+router.get('/:id', authenticate, authorize('emp:read'), validate({ params: schemas.bankAccountIdParam }), employeeBankAccountController.getById);
+router.post('/', authenticate, validate({ body: schemas.createBankAccountSchema }), employeeBankAccountController.create);
 
-//router.put('/:id', authenticate, authorize('dept:edit'), validate({ params: schemas.employeeIdParam, body: schemas.updateEmployeeSchema }), employeeController.update);
-//router.delete('/:id', authenticate, authorize('dept:delete'), validate({ params: schemas.employeeIdParam }), employeeController.remove);
+router.put('/:id', authenticate, validate({ params: schemas.bankAccountIdParam, body: schemas.updateBankAccountSchema }), employeeBankAccountController.update);
+router.delete('/:id', authenticate, validate({ params: schemas.bankAccountIdParam }), employeeBankAccountController.remove);*/
 
 module.exports = router;

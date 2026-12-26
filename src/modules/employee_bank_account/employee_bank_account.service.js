@@ -2,10 +2,10 @@
 const AppError = require('../../shared/utils/AppError');
 
 // Factory + Dependency Injection
-const createEmployeeService = (employeeRepository) => {
+const createEmployeeBankAccountService = (employeeBankAccountRepository) => {
   return {
-    async getEmployees(query) {
-      const { rows, count } = await employeeRepository.findAll(query);
+    async getEmployeeBankAccounts(query) {
+      const { rows, count } = await employeeBankAccountRepository.findAll(query);
       const { page, limit } = query;
       const totalPages = Math.ceil(count / limit);
       return {
@@ -14,35 +14,42 @@ const createEmployeeService = (employeeRepository) => {
       };
     },
 
-    async createEmployee(data) {
-      const employee = await employeeRepository.findById(data.employee_id);
-      if (employee) throw new AppError('Data employee/manager sudah tersedia', 409);
-      
-      employeeRepository.create(data)
+    async getEmployeeBankAccountsByBank(query) {
+      const { rows, count } = await employeeBankAccountRepository.findAllByBank(query);
+      const { page, limit } = query;
+      const totalPages = Math.ceil(count / limit);
+      return {
+        data: rows,
+        pagination: { page, limit, total: count, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+      };
     },
 
-    async updateEmployee(employeeId, data) {
-      const employee = await employeeRepository.findById(employeeId);
-      if (!employee) throw new AppError('Employee tidak ditemukan', 409);
+    async createEmployeeBankAccount(data) {
+      const employeeBankAccount = await employeeBankAccountRepository.findById(data.bank_account_id);
+      if (employeeBankAccount) throw new AppError('Data bank account sudah tersedia', 409);
+      
+      employeeBankAccountRepository.create(data)
+    },
 
-      await employeeRepository.update(employeeId, data);
+    async updateEmployeeBankAccount(employeeBankAccountId, data) {
+      const employeeBankAccount = await employeeBankAccountRepository.findById(employeeBankAccountId);
+      if (!employeeBankAccount) throw new AppError('Bank account tidak ditemukan', 409);
+
+      await employeeBankAccountRepository.update(employeeBankAccountId, data);
       return { message: 'Update employee berhasil' };
     },
 
-    async deleteEmployee(employeeId) {
-      const used = await employeeRepository.countEmployees(employeeId);
-      if (used) throw new AppError(`Employee ini masih menjadi manager bagi ${used} employee lain`, 409);
-
-      await employeeRepository.remove(employeeId);
+    async deleteEmployeeBankAccount(employeeBankAccountId) {
+      await employeeBankAccountRepository.remove(employeeBankAccountId);
       return { message: 'Delete employee berhasil' };
     },
 
-    async getEmployeeById(employeeId) {
-      const employee = await employeeRepository.findById(employeeId);
+    async getEmployeeBankAccountById(employeeBankAccountId) {
+      const employee = await employeeBankAccountRepository.findById(employeeBankAccountId);
       if (!employee) throw new AppError('Employee tidak ditemukan', 404);
       return employee;
     },
   };
 };
 
-module.exports = createEmployeeService;
+module.exports = createEmployeeBankAccountService;

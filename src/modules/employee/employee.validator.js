@@ -25,9 +25,9 @@ const employeePhoneNumber = z
   .min(1, 'phone_number tidak boleh kosong')
   .max(20, 'phone_number maksimal 20 karakter');
 
-const employmentStatus = z.string().min(1).max(20, 'employment_status maksimal 20 karakter');
+const employmentStatus = z.string().min(1).max(20, 'employment_status maksimal 20 karakter').default('ACTIVE');
 
-const employmentType = z.string().min(1).max(20, 'employment_type maksimal 20 karakter');
+const employmentType = z.string().min(1).max(20, 'employment_type maksimal 20 karakter').default('PERMANENT');
 
 const employeeIdParam = z.object({
   id: z.coerce.number().int()

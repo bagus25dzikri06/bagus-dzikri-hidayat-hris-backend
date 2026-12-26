@@ -11,5 +11,7 @@ router.use('/location', require('../modules/location'))
 router.use('/department', require('../modules/department'))
 router.use('/job', require('../modules/job'))
 router.use('/employee', require('../modules/employee'))
+router.use('/employee-bank-account', require('../modules/employee_bank_account'))
+router.use('/dependent', require('../modules/dependent'))
 
 module.exports = router;

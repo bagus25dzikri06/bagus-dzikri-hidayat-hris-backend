@@ -15,6 +15,8 @@ const createDepartmentService = (departmentRepository) => {
     },
 
     async createDepartment(data) {
+      const department = await departmentRepository.findById(data.department_id);
+      if (department) throw new AppError('Department sudah tersedia', 409);
       const location = await departmentRepository.findLocationById(data.location_id);
       if (!location) throw new AppError('Location tidak ditemukan', 409);
       

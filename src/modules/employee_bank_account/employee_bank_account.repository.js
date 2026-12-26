@@ -1,15 +1,14 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
-const { Department, Employee } = require('../../database/models');
-const AppError = require('../../shared/utils/AppError');
+const { Employee, EmployeeBankAccount } = require('../../database/models');
 
-const EmployeeRepository = {
+const EmployeeBankAccountRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
     const where = {};
-    if (search) where.first_name = { [Op.iLike]: `%${search}%` };
+    if (search) where.bank_account_id = { [Op.iLike]: `%${search}%` };
 
-    return Employee.findAndCountAll({
+    return EmployeeBankAccount.findAndCountAll({
       where,
       limit,
       offset: (page - 1) * limit,
@@ -18,58 +17,62 @@ const EmployeeRepository = {
     });
   },
 
-  findById: (employeeId) => Employee.findOne({
+  findAllByBank({ page, limit, search, sortBy, order }) {
+    const where = {};
+    if (search) where.bank_code = { [Op.iLike]: `%${search}%` };
+
+    return EmployeeBankAccount.findAndCountAll({
+      where,
+      limit,
+      offset: (page - 1) * limit,
+      order: [[sortBy, order.toUpperCase()]],
+      raw: true,
+    });
+  },
+
+  findById: (employeeBankAccountId) => EmployeeBankAccount.findOne({
     where: {
-      employee_id: employeeId
+      bank_account_id: employeeBankAccountId
     }
   }, { raw: true }),
 
-  findByName: (employeeName) => Employee.findOne({
+  findByAccountHolderName: (employeeAccountHolderName) => EmployeeBankAccount.findOne({
     where: {
-      employee_name: employeeName
+      account_holder_name: employeeAccountHolderName
+    }
+  }, { raw: true }),
+
+  findByBankCode: (employeeBankCode) => EmployeeBankAccount.findOne({
+    where: {
+      bank_code: employeeBankCode
     }
   }, { raw: true }),
 
   async create(data) {
-    const employmentStatus = ['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED','TERMINATED'],
-    employmentType = ['PERMANENT', 'CONTRACT', 'INTERN', 'PROBATION'],
-    employee = await Employee.create(data)
-
-    if (employee.salary <= 0) {
-      throw new AppError('Gaji harus lebih dari 0', 404)
-    }
-    if (employmentStatus.includes(employee.employment_status) === false) {
-      throw new AppError('Status pekerjaan tidak terdaftar', 404)
-    }
-    if (employmentType.includes(employee.employment_type) === false) {
-      throw new AppError('Jenis pekerjaan tidak terdaftar', 404)
-    }
-    return employee.get({ plain: true });
+    const employee_bank_account = await EmployeeBankAccount.create(data)
+    return employee_bank_account.get({ plain: true });
   },
 
-  async update(employeeId, data) {
-    await Employee.update(data, { where: { employee_id: employeeId } });
+  async update(employeeBankAccountId, data) {
+    await EmployeeBankAccount.update(data, { where: { bank_account_id: employeeBankAccountId } });
   },
 
-  async remove(employeeId) {
-    await Employee.destroy({ where: { employee_id: employeeId } });
+  async remove(employeeBankAccountId) {
+    await EmployeeBankAccount.destroy({ where: { bank_account_id: employeeBankAccountId } });
   },
 
-  countEmployees: (managerId) => Employee.count({ where: { manager_id: managerId } }),
-
-  findByIdWithDepartment: (employeeId) =>
-    Employee.findOne({
-      employee_id: employeeId
+  findByIdWithEmployee: (employeeBankAccountId) =>
+    EmployeeBankAccount.findOne({
+      bank_account_id: employeeBankAccountId
     }, {
       include: [
-        { model: Department, as: 'departments', attributes: ['department_id', 'department_name'] },
-        { model: Employee, as: 'managers', attributes: ['manager_id'] }
+        { model: Employee, as: 'employees', attributes: ['employee_id', 'first_name', 'last_name'] }
       ],// join one2many
       order: [
-        [{ model: Department, as: 'departments' }, 'department_id', 'ASC'],
-        [{ model: Employee, as: 'managers' }, 'manager_id', 'ASC'],
+        [{ model: Employee, as: 'employees' }, 'employee_id', 'ASC'],
+        [{ model: Employee, as: 'employees' }, 'first_name', 'ASC'],
       ], //order by apa?
     }),
 };
 
-module.exports = EmployeeRepository;
+module.exports = EmployeeBankAccountRepository;

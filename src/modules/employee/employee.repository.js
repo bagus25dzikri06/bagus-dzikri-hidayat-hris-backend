@@ -1,7 +1,6 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
-const { Department, Employee } = require('../../database/models');
-const AppError = require('../../shared/utils/AppError');
+const { Department, Employee, EmployeeBankAccount, Job, Dependent } = require('../../database/models');
 
 const EmployeeRepository = {
   
@@ -30,20 +29,20 @@ const EmployeeRepository = {
     }
   }, { raw: true }),
 
-  async create(data) {
-    const employmentStatus = ['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED','TERMINATED'],
-    employmentType = ['PERMANENT', 'CONTRACT', 'INTERN', 'PROBATION'],
-    employee = await Employee.create(data)
+  findByJobId: (jobId) => Job.findOne({
+    where: {
+      job_id: jobId
+    }
+  }, { raw: true }),
 
-    if (employee.salary <= 0) {
-      throw new AppError('Gaji harus lebih dari 0', 404)
+  findByDepartmentId: (departmentId) => Department.findOne({
+    where: {
+      department_id: departmentId
     }
-    if (employmentStatus.includes(employee.employment_status) === false) {
-      throw new AppError('Status pekerjaan tidak terdaftar', 404)
-    }
-    if (employmentType.includes(employee.employment_type) === false) {
-      throw new AppError('Jenis pekerjaan tidak terdaftar', 404)
-    }
+  }, { raw: true }),
+
+  async create(data) {
+    const employee = await Employee.create(data)
     return employee.get({ plain: true });
   },
 
@@ -56,6 +55,20 @@ const EmployeeRepository = {
   },
 
   countEmployees: (managerId) => Employee.count({ where: { manager_id: managerId } }),
+
+  countBankAccounts: (employeeId) => EmployeeBankAccount.count({ where: { employee_id: employeeId } }),
+
+  totalRelatedDependentWithEmployees: (employeeId) => Dependent.count({
+    include: [
+      {
+        model: Employee,
+        where: {
+          employee_id: employeeId
+        }
+      }
+    ],
+    distinct: true
+  }),
 
   findByIdWithDepartment: (employeeId) =>
     Employee.findOne({

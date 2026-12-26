@@ -15,8 +15,38 @@ const createEmployeeService = (employeeRepository) => {
     },
 
     async createEmployee(data) {
+      const employmentStatus = ['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED','TERMINATED'],
+      employmentType = ['PERMANENT', 'CONTRACT', 'INTERN', 'PROBATION']
+ 
       const employee = await employeeRepository.findById(data.employee_id);
-      if (employee) throw new AppError('Data employee/manager sudah tersedia', 409);
+      if (employee) throw new AppError('Data employee sudah tersedia', 409);
+      const job = await employeeRepository.findByJobId(data.job_id);
+      if (!job) throw new AppError('Job belum tersedia', 409);
+
+      if (data.salary <= 0) {
+        throw new AppError('Gaji harus lebih dari 0', 409)
+      }
+      if (data.manager_id !== null) {
+        const manager = await employeeRepository.findById(data.manager_id);
+        if (!manager) throw new AppError('Data manager belum tersedia', 409);
+      }
+   
+      const department = await employeeRepository.findByDepartmentId(data.department_id);
+      if (!department) throw new AppError('Department belum tersedia', 409);
+
+      
+      if (employmentStatus.includes(data.employment_status) === false) {
+        throw new AppError('Status pekerjaan tidak terdaftar', 409)
+      }
+      if (employmentType.includes(data.employment_type) === false) {
+        throw new AppError('Jenis pekerjaan tidak terdaftar', 409)
+      }
+
+      if (data.termination_date === null && (
+        data.termination_date <= data.hire_date
+      )) {
+        throw new AppError('Tanggal pemberhentian tidak valid', 409)
+      }
       
       employeeRepository.create(data)
     },
@@ -30,9 +60,15 @@ const createEmployeeService = (employeeRepository) => {
     },
 
     async deleteEmployee(employeeId) {
-      const used = await employeeRepository.countEmployees(employeeId);
-      if (used) throw new AppError(`Employee ini masih menjadi manager bagi ${used} employee lain`, 409);
-
+      const usedEmployees = await employeeRepository.countEmployees(employeeId),
+      usedBankAccounts = await employeeRepository.countBankAccounts(employeeId),
+      relationship = await dependentRepository.totalRelatedDependentWithEmployees(dependentId);
+      if (used && relationship) {
+        throw new AppError(`Dependent ini masih memiliki relationship dengan ${used} employee`, 409)
+      };
+      if (usedEmployees && usedBankAccounts) {
+        throw new AppError(`Employee ini masih menjadi manager bagi ${usedEmployees} employee lain dan memiliki ${usedBankAccounts} rekening bank`, 409);
+      }
       await employeeRepository.remove(employeeId);
       return { message: 'Delete employee berhasil' };
     },

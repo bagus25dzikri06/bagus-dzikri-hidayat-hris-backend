@@ -1,75 +1,61 @@
 // src/modules/region/region.validator.js 
 const { z } = require('zod');
 
-const employeeFirstName = z
-  .string({ error: (iss) => (iss.input === undefined ? 'first_name wajib diisi' : 'first_name harus berupa teks') })
+const bankName = z
+  .string({ error: (iss) => (iss.input === undefined ? 'bank_name wajib diisi' : 'bank_name harus berupa teks') })
   .trim()
-  .min(1, 'first_name tidak boleh kosong')
-  .max(20, 'first_name maksimal 20 karakter');
+  .min(1, 'bank_name tidak boleh kosong')
+  .max(50, 'bank_name maksimal 50 karakter');
 
-const employeeLastName = z
-  .string({ error: (iss) => (iss.input === undefined ? 'last_name wajib diisi' : 'last_name harus berupa teks') })
+const bankCode = z
+  .string({ error: (iss) => (iss.input === undefined ? 'bank_code wajib diisi' : 'bank_code harus berupa teks') })
   .trim()
-  .min(1, 'last_name tidak boleh kosong')
-  .max(25, 'last_name maksimal 25 karakter');
+  .min(1, 'bank_code tidak boleh kosong')
+  .max(10, 'bank_code maksimal 10 karakter');
 
-const employeeEmail = z
-  .string({ error: (iss) => (iss.input === undefined ? 'email wajib diisi' : 'email harus berupa teks') })
+const accountNumber = z
+  .string({ error: (iss) => (iss.input === undefined ? 'account_number wajib diisi' : 'account_number harus berupa teks') })
   .trim()
-  .min(1, 'email tidak boleh kosong')
-  .max(100, 'email maksimal 100 karakter');
+  .min(1, 'account_number tidak boleh kosong')
+  .max(34, 'account_number maksimal 34 karakter');
 
-const employeePhoneNumber = z
-  .string({ error: (iss) => (iss.input === undefined ? 'phone_number wajib diisi' : 'phone_number harus berupa teks') })
+const accountHolderName = z
+  .string({ error: (iss) => (iss.input === undefined ? 'account_holder_name wajib diisi' : 'account_holder_name harus berupa teks') })
   .trim()
-  .min(1, 'phone_number tidak boleh kosong')
-  .max(20, 'phone_number maksimal 20 karakter');
+  .min(1, 'account_holder_name tidak boleh kosong')
+  .max(100, 'account_holder_name maksimal 20 karakter');
 
-const employmentStatus = z.string().min(1).max(20, 'employment_status maksimal 20 karakter');
-
-const employmentType = z.string().min(1).max(20, 'employment_type maksimal 20 karakter');
-
-const employeeIdParam = z.object({
+const bankAccountIdParam = z.object({
   id: z.coerce.number().int()
 });
 
-const listEmployeeQuery = z.object({
+const listBankAccountQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().optional(),
-  sortBy: z.enum(['employee_id', 'first_name']).default('employee_id'),
+  sortBy: z.enum(['bank_account_id', 'bank_code']).default('bank_account_id'),
   order: z.enum(['asc', 'desc']).default('asc'),
 });
 
-const createEmployeeSchema = z.strictObject({ 
+const createBankAccountSchema = z.strictObject({ 
+  bank_account_id: z.coerce.number().int().min(1),
   employee_id: z.coerce.number().int().min(1),
-  first_name: employeeFirstName,
-  last_name: employeeLastName,
-  email: employeeEmail,
-  phone_number: employeePhoneNumber,
-  hire_date: z.coerce.date(),
-  job_id: z.coerce.number().int().positive().nullable(),
-  salary: z.coerce.number().multipleOf(0.01),
-  manager_id: z.coerce.number().int().positive().nullable(),
-  department_id: z.coerce.number().int().positive().nullable(),
-  employment_status: employmentStatus,
-  employment_type: employmentType,
-  termination_date: z.coerce.date()
+  bank_name: bankName,
+  bank_code: bankCode,
+  account_number: accountNumber,
+  account_holder_name: accountHolderName,
+  is_primary: z.boolean().default(true),
+  is_verified: z.boolean().default(false)
 });
-const updateEmployeeSchema = z.strictObject({
+const updateBankAccountSchema = z.strictObject({
+  bank_account_id: z.coerce.number().int().min(1),
   employee_id: z.coerce.number().int().min(1),
-  first_name: employeeFirstName,
-  last_name: employeeLastName,
-  email: employeeEmail,
-  phone_number: employeePhoneNumber,
-  hire_date: z.coerce.date(),
-  job_id: z.coerce.number().int().positive().nullable(),
-  salary: z.coerce.number().multipleOf(0.01),
-  manager_id: z.coerce.number().int().positive().nullable(),
-  department_id: z.coerce.number().int().positive().nullable(),
-  employment_status: employmentStatus,
-  employment_type: employmentType,
-  termination_date: z.coerce.date()
+  bank_name: bankName,
+  bank_code: bankCode,
+  account_number: accountNumber,
+  account_holder_name: accountHolderName,
+  is_primary: z.boolean().default(true),
+  is_verified: z.boolean().default(false)
 });
 
-module.exports = { employeeIdParam, listEmployeeQuery, createEmployeeSchema, updateEmployeeSchema };
+module.exports = { bankAccountIdParam, listBankAccountQuery, createBankAccountSchema, updateBankAccountSchema };
