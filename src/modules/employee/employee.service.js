@@ -60,12 +60,16 @@ const createEmployeeService = (employeeRepository) => {
     },
 
     async deleteEmployee(employeeId) {
-      const usedEmployees = await employeeRepository.countEmployees(employeeId),
+      const employee = await employeeRepository.findById(employeeId),
+      usedEmployees = await employeeRepository.countEmployees(employeeId),
       usedBankAccounts = await employeeRepository.countBankAccounts(employeeId),
       relationship = await employeeRepository.totalRelatedDependentWithEmployees(employeeId);
-      if (usedEmployees && usedBankAccounts && relationship) {
-        throw new AppError(`Employee ini masih menjadi manager bagi ${usedEmployees} employee lain serta memiliki ${usedBankAccounts} rekening bank dan ${relationship} dependent`, 409);
+      
+      if (!employee) throw new AppError('Employee tidak ditemukan', 409);
+      if (usedEmployees || usedBankAccounts || relationship) {
+        throw new AppError(`Employee ini masih menjadi manager bagi sejumlah employee lain serta memiliki sejumlah rekening bank dan dependent`, 409);
       }
+
       await employeeRepository.remove(employeeId);
       return { message: 'Delete employee berhasil' };
     },

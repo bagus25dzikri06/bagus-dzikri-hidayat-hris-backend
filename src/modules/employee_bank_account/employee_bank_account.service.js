@@ -40,6 +40,9 @@ const createEmployeeBankAccountService = (employeeBankAccountRepository) => {
     },
 
     async deleteEmployeeBankAccount(employeeBankAccountId) {
+      const employeeBankAccount = await employeeBankAccountRepository.findById(employeeBankAccountId)
+      if (!employeeBankAccount) throw new AppError('Bank account tidak ditemukan', 409);
+
       await employeeBankAccountRepository.remove(employeeBankAccountId);
       return { message: 'Delete employee berhasil' };
     },

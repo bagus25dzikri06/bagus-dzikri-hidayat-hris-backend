@@ -58,17 +58,7 @@ const EmployeeRepository = {
 
   countBankAccounts: (employeeId) => EmployeeBankAccount.count({ where: { employee_id: employeeId } }),
 
-  totalRelatedDependentWithEmployees: (employeeId) => Dependent.count({
-    include: [
-      {
-        model: Employee,
-        where: {
-          employee_id: employeeId
-        }
-      }
-    ],
-    distinct: true
-  }),
+  totalRelatedDependentWithEmployees: (employeeId) => Dependent.count({ where: { employee_id: employeeId } }),
 
   findByIdWithDepartment: (employeeId) =>
     Employee.findOne({
