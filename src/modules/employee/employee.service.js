@@ -62,12 +62,9 @@ const createEmployeeService = (employeeRepository) => {
     async deleteEmployee(employeeId) {
       const usedEmployees = await employeeRepository.countEmployees(employeeId),
       usedBankAccounts = await employeeRepository.countBankAccounts(employeeId),
-      relationship = await dependentRepository.totalRelatedDependentWithEmployees(dependentId);
-      if (used && relationship) {
-        throw new AppError(`Dependent ini masih memiliki relationship dengan ${used} employee`, 409)
-      };
-      if (usedEmployees && usedBankAccounts) {
-        throw new AppError(`Employee ini masih menjadi manager bagi ${usedEmployees} employee lain dan memiliki ${usedBankAccounts} rekening bank`, 409);
+      relationship = await employeeRepository.totalRelatedDependentWithEmployees(employeeId);
+      if (usedEmployees && usedBankAccounts && relationship) {
+        throw new AppError(`Employee ini masih menjadi manager bagi ${usedEmployees} employee lain serta memiliki ${usedBankAccounts} rekening bank dan ${relationship} dependent`, 409);
       }
       await employeeRepository.remove(employeeId);
       return { message: 'Delete employee berhasil' };
