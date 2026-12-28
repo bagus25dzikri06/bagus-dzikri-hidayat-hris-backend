@@ -42,7 +42,7 @@ const createEmployeeService = (employeeRepository) => {
         throw new AppError('Jenis pekerjaan tidak terdaftar', 409)
       }
 
-      if (data.termination_date === null && (
+      if (data.termination_date === null || (
         data.termination_date <= data.hire_date
       )) {
         throw new AppError('Tanggal pemberhentian tidak valid', 409)
@@ -67,7 +67,7 @@ const createEmployeeService = (employeeRepository) => {
       
       if (!employee) throw new AppError('Employee tidak ditemukan', 409);
       if (usedEmployees || usedBankAccounts || relationship) {
-        throw new AppError(`Employee ini masih menjadi manager bagi sejumlah employee lain serta memiliki sejumlah rekening bank dan dependent`, 409);
+        throw new AppError(`Employee ini masih menjadi manager bagi sejumlah employee lain maupun memiliki sejumlah rekening bank dan dependent`, 409);
       }
 
       await employeeRepository.remove(employeeId);
