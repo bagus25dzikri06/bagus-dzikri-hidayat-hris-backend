@@ -5,8 +5,17 @@ const { Employee, Dependent } = require('../../database/models');
 const DependentRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
-    const where = {};
-    if (search) where.dependent_id = { [Op.iLike]: `%${search}%` };
+    let where = {};
+    if (search) {
+      where = {
+        [Op.or]: [
+          { first_name: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { relationship: { [Op.iLike]: `%${search}%` } },
+          { employee_id: { [Op.iLike]: `%${search}%` } },
+          { account_holder_name: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    };
 
     return Dependent.findAndCountAll({
       where,

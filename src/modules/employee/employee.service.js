@@ -18,23 +18,27 @@ const createEmployeeService = (employeeRepository) => {
       const employmentStatus = ['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED','TERMINATED'],
       employmentType = ['PERMANENT', 'CONTRACT', 'INTERN', 'PROBATION']
  
-      const employee = await employeeRepository.findById(data.employee_id);
+      const [employee, email, job, manager, department] = await Promise.all([
+        employeeRepository.findById(data.employee_id),
+        employeeRepository.findByEmail(data.email),
+        employeeRepository.findByJobId(data.job_id),
+        employeeRepository.findById(data.manager_id),
+        employeeRepository.findByDepartmentId(data.department_id)
+      ])
+      
       if (employee) throw new AppError('Data employee sudah tersedia', 409);
-      const job = await employeeRepository.findByJobId(data.job_id);
+      if (email) throw new AppError('E-mail employee sudah tersedia', 409);
       if (!job) throw new AppError('Job belum tersedia', 409);
 
       if (data.salary <= 0) {
         throw new AppError('Gaji harus lebih dari 0', 409)
       }
       if (data.manager_id !== null) {
-        const manager = await employeeRepository.findById(data.manager_id);
         if (!manager) throw new AppError('Data manager belum tersedia', 409);
       }
    
-      const department = await employeeRepository.findByDepartmentId(data.department_id);
       if (!department) throw new AppError('Department belum tersedia', 409);
-
-      
+   
       if (employmentStatus.includes(data.employment_status) === false) {
         throw new AppError('Status pekerjaan tidak terdaftar', 409)
       }
@@ -60,10 +64,12 @@ const createEmployeeService = (employeeRepository) => {
     },
 
     async deleteEmployee(employeeId) {
-      const employee = await employeeRepository.findById(employeeId),
-      usedEmployees = await employeeRepository.countEmployees(employeeId),
-      usedBankAccounts = await employeeRepository.countBankAccounts(employeeId),
-      relationship = await employeeRepository.totalRelatedDependentWithEmployees(employeeId);
+      const [employee, usedEmployees, usedBankAccounts, relationship] = await Promise.all([
+          employeeRepository.findById(employeeId),
+          employeeRepository.countEmployees(employeeId),
+          employeeRepository.countBankAccounts(employeeId),
+          employeeRepository.totalRelatedDependentWithEmployees(employeeId)
+      ])
       
       if (!employee) throw new AppError('Employee tidak ditemukan', 409);
       if (usedEmployees || usedBankAccounts || relationship) {

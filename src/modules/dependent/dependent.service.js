@@ -30,8 +30,10 @@ const createDependentService = (dependentRepository) => {
     },
 
     async deleteDependent(dependentId) {
-      const used = await dependentRepository.countEmployees(dependentId),
-      dependent = await dependentRepository.findById(dependentId);
+      const [used, dependent] = await Promise.all([
+        dependentRepository.findById(dependentId),
+        dependentRepository.countEmployees(dependentId)
+      ])
 
       if (!dependent) throw new AppError('Dependent tidak ditemukan', 409);
       if (used) throw new AppError(`Dependent ini masih memiliki relationship dengan ${used} employee dan employee masih memiliki ${relationship} dependent`, 409);

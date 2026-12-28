@@ -15,9 +15,12 @@ const createCountryService = (countryRepository) => {
     },
 
     async createCountry(data) {
-      const country = await countryRepository.findById(data.country_id);
+      const [country, region] = await Promise.all([
+        countryRepository.findById(data.country_id),
+        countryRepository.findRegionById(data.region_id)
+      ])
+
       if (country) throw new AppError('Country sudah tersedia', 409);
-      const region = await countryRepository.findRegionById(data.region_id);
       if (!region) throw new AppError('Region tidak ditemukan', 409);
       
       countryRepository.create(data)
@@ -32,7 +35,12 @@ const createCountryService = (countryRepository) => {
     },
 
     async deleteCountry(countryId) {
-      const used = await countryRepository.countCountries(countryId);
+      const [used, country] = await Promise.all([
+          countryRepository.countCountries(countryId),
+          countryRepository.findById(countryId)
+      ])
+
+      if (!country) throw new AppError('Country tidak ditemukan', 409);
       if (used) throw new AppError(`Country ini masih memiliki ${used} location`, 409);
 
       await countryRepository.remove(countryId);

@@ -5,8 +5,17 @@ const { Employee, EmployeeBankAccount } = require('../../database/models');
 const EmployeeBankAccountRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
-    const where = {};
-    if (search) where.bank_account_id = { [Op.iLike]: `%${search}%` };
+    let where = {};
+    if (search) {
+      where = {
+        [Op.or]: [
+          { employee_id: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { bank_name: { [Op.iLike]: `%${search}%` } },
+          { bank_code: { [Op.iLike]: `%${search}%` } },
+          { account_holder_name: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    };
 
     return EmployeeBankAccount.findAndCountAll({
       where,

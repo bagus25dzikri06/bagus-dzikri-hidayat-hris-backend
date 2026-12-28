@@ -5,8 +5,15 @@ const { Country, Region, Location } = require('../../database/models');
 const CountryRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
-    const where = {};
-    if (search) where.country_name = { [Op.iLike]: `%${search}%` };
+    let where = {};
+    if (search) {
+      where = {
+        [Op.or]: [
+          { country_id: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { country_name: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    };
 
     return Country.findAndCountAll({
       where,

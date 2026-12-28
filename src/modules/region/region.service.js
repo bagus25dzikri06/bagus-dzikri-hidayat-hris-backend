@@ -30,7 +30,12 @@ const createRegionService = (regionRepository) => {
     },
 
     async deleteRegion(regionId) {
-      const used = await regionRepository.countCountries(regionId);
+      const [used, region] = await Promise.all([
+          regionRepository.countCountries(regionId),
+          regionRepository.findById(regionId)
+      ])
+
+      if (!region) throw new AppError('Region tidak ditemukan', 409);
       if (used) throw new AppError(`Region masih dipakai oleh ${used} country`, 409);
 
       await regionRepository.remove(regionId);

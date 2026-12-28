@@ -5,8 +5,15 @@ const { Department, Employee, EmployeeBankAccount, Job, Dependent } = require('.
 const EmployeeRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
-    const where = {};
-    if (search) where.first_name = { [Op.iLike]: `%${search}%` };
+    let where = {};
+    if (search) {
+      where = {
+        [Op.or]: [
+          { first_name: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { email: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    };
 
     return Employee.findAndCountAll({
       where,
@@ -26,6 +33,12 @@ const EmployeeRepository = {
   findByName: (employeeName) => Employee.findOne({
     where: {
       employee_name: employeeName
+    }
+  }, { raw: true }),
+
+  findByEmail: (email) => Employee.findOne({
+    where: {
+      email: email
     }
   }, { raw: true }),
 
