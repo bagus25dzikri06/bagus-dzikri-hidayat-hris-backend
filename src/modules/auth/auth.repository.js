@@ -1,19 +1,19 @@
 // src/modules/auth/auth.repository.js
 const { Op } = require('sequelize');
 const {
-  sequelize, User, Role, Permission, UserRole, UserToken, OtpCode, AuditLog,
-} = require('../../database/models/account');
+  User, Role, Permission, UserRole, UserToken, OtpCode, AuditLog,
+} = require('../../database/models');
 
 // gunakan soft delete (deleted_at IS NULL)untuk user agar data tetep di keep di db
 // raw: true -> hasil berupa objek biasa (camelCase), bukan instance Sequelize.
 const USER_ATTRS = [
-  'userId', 'username', 'email', 'passwordHash', 'fullName',
-  'isActive', 'isEmailVerified', 'failedAttempts', 'lockedUntil',
+  'user_id', 'username', 'email', 'password_hash', 'full_name',
+  'is_active', 'is_email_verified', 'failed_attempts', 'locked_until',
 ];
 
 const AuthRepository = {
   // ---------- USER ----------
-  findByUserId: (userId) => User.findOne({ where: { userId }, attributes: USER_ATTRS, raw: true }),
+  findByUserId: (userId) => User.findOne({ where: { user_id: userId }, attributes: USER_ATTRS, raw: true }),
 
   findByEmail: (email) => User.findOne({ where: { email }, attributes: USER_ATTRS, raw: true }),
 
@@ -21,67 +21,67 @@ const AuthRepository = {
 
   findUserById: (userId) =>
     User.findOne({
-      where: { userId },
-      attributes: ['userId', 'username', 'email', 'fullName', 'phoneNumber', 'profilePictureUrl', 'passwordHash', 'isActive', 'createdAt'],
+      where: { user_id: userId },
+      attributes: ['user_id', 'username', 'email', 'full_name', 'phone_number', 'profile_picture_url', 'password_hash', 'is_active', 'createdAt'],
       raw: true,
     }),
 
   // User + default role berlaku atomik, artinya jika saat insert gagal salah satu, maka data yg udah masuk ke db rollback semua
   createUserWithDefaultRole({ username, email, passwordHash, fullName }) {
     return sequelize.transaction(async (transaction) => {
-      const user = await User.create({ username, email, passwordHash, fullName }, { transaction });
-      const role = await Role.findOne({ where: { roleCode: 'USER', isActive: true }, transaction });
-      if (role) await UserRole.create({ userId: user.userId, roleId: role.roleId }, { transaction });
-      return user.userId;
+      const user = await User.create({ username, email, password_hash: passwordHash, full_name: fullName }, { transaction });
+      const role = await Role.findOne({ where: { role_code: 'USER', is_active: true }, transaction });
+      if (role) await UserRole.create({ user_id: user.user_id, role_id: role.role_id }, { transaction });
+      return user.user_id;
     });
   },
 
   async activateUser(userId) {
     await User.update(
-      { isActive: true, isEmailVerified: true, emailVerifiedAt: new Date() },
-      { where: { userId } }
+      { is_active: true, is_email_verified: true, email_verified_at: new Date() },
+      { where: { user_id: userId } }
     );
   },
 
   async incrementFailedAttempts(userId, lockoutAt = null) {
-    const data = { failedAttempts: sequelize.literal('failed_attempts + 1') };
-    if (lockoutAt) data.lockedUntil = lockoutAt;
-    await User.update(data, { where: { userId } });
+    const data = { failed_attempts: sequelize.literal('failed_attempts + 1') };
+    if (lockoutAt) data.locked_until = lockoutAt;
+    await User.update(data, { where: { user_id: userId } });
   },
 
   async resetFailedAttempts(userId, ipAddress) {
     await User.update(
-      { failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date(), lastLoginIp: ipAddress || null },
-      { where: { userId } }
+      { failed_attempts: 0, locked_until: null, last_login_at: new Date(), last_login_ip: ipAddress || null },
+      { where: { user_id: userId } }
     );
   },
 
   async resetPassword(userId, passwordHash) {
     await User.update(
-      { passwordHash },
-      { where: { userId } }
+      { password_hash: passwordHash },
+      { where: { user_id: userId } }
     )
   },
 
   // ---------- ROLES & PERMISSIONS ----------
   async getUserRolesAndPermissions(userId) {
     const user = await User.findOne({
-      where: { userId },
-      attributes: ['userId'],
+      where: { user_id: userId },
+      attributes: ['user_id'],
       include: [{
         model: Role,
         as: 'roles',
-        attributes: ['roleId', 'roleCode', 'roleName'],
-        where: { isActive: true },
+        attributes: ['role_id', 'role_code', 'role_name'],
+        where: { is_active: true },
         required: false,
         through: {
           attributes: [],
-          where: { [Op.or]: [{ expiresAt: null }, { expiresAt: { [Op.gt]: new Date() } }] },
+          where: { [Op.or]: [{ expires_at: null }, { expires_at: { [Op.gt]: new Date() } }] },
         },
         include: [{
           model: Permission,
           as: 'permissions',
-          attributes: ['permissionCode', 'module', 'action'],
+          attributes: ['permission_code', 'module', 'action'],
           required: false,
           through: { attributes: [] },
         }],
@@ -93,10 +93,10 @@ const AuthRepository = {
 
     const permMap = new Map();
     for (const role of plainRoles)
-      for (const perm of role.permissions || []) permMap.set(perm.permissionCode, perm);
+      for (const perm of role.permissions || []) permMap.set(perm.permission_code, perm);
 
     return {
-      roles: plainRoles.map(({ roleId, roleCode, roleName }) => ({ roleId, roleCode, roleName })),
+      roles: plainRoles,
       permissions: [...permMap.values()],
     };
   },
@@ -104,36 +104,39 @@ const AuthRepository = {
   // ---------- TOKENS ----------
   async saveToken({ userId, tokenType, tokenValue, expiresAt, deviceInfo, ipAddress }) {
     await UserToken.create({
-      userId, tokenType, tokenValue, expiresAt,
-      deviceInfo: deviceInfo || null, ipAddress: ipAddress || null,
+      user_id: userId, 
+      token_type: tokenType, 
+      token_value: tokenValue, 
+      expires_at: expiresAt,
+      device_info: deviceInfo || null, ip_address: ipAddress || null,
     });
   },
 
   findRefreshToken: (tokenValue) =>
     UserToken.findOne({
-      where: { tokenValue, tokenType: 'REFRESH', isRevoked: false, expiresAt: { [Op.gt]: new Date() } },
-      attributes: ['tokenId', 'userId', 'expiresAt'],
+      where: { token_value: tokenValue, tokenType: 'REFRESH', is_revoked: false, expires_at: { [Op.gt]: new Date() } },
+      attributes: ['token_id', 'user_id', 'expires_at'],
       raw: true,
     }),
 
   async revokeToken(tokenValue, revokedBy = 'LOGOUT') {
     await UserToken.update(
-      { isRevoked: true, revokedAt: new Date(), revokedBy },
-      { where: { tokenValue, isRevoked: false } }
+      { is_revoked: true, revoked_at: new Date(), revoked_by: revokedBy },
+      { where: { token_value: tokenValue, is_revoked: false } }
     );
   },
 
   async revokeAllUserTokens(userId, revokedBy = 'LOGOUT') {
     await UserToken.update(
-      { isRevoked: true, revokedAt: new Date(), revokedBy },
-      { where: { userId, isRevoked: false } }
+      { is_revoked: true, revoked_at: new Date(), revoked_by: revokedBy },
+      { where: { user_id: userId, is_revoked: false  } }
     );
   },
 
   async isJtiRevoked(jti) {
     const t = await UserToken.findOne({
-      where: { tokenValue: jti, tokenType: 'ACCESS_JTI', isRevoked: true },
-      attributes: ['tokenId'],
+      where: { token_value: jti, token_type: 'ACCESS_JTI', is_revoked: true },
+      attributes: ['token_id'],
       raw: true,
     });
     return !!t;
@@ -143,16 +146,16 @@ const AuthRepository = {
   createOtp({ userId, otpHash, purpose, expiresAt }) {
     return sequelize.transaction(async (transaction) => {
       // OTP lama untuk purpose yang sama dinonaktifkan
-      await OtpCode.update({ isUsed: true }, { where: { userId, purpose, isUsed: false }, transaction });
-      await OtpCode.create({ userId, otpHash, purpose, expiresAt }, { transaction });
+      await OtpCode.update({ is_used: true }, { where: { user_id: userId, purpose, is_used: false }, transaction });
+      await OtpCode.create({ user_id: userId, otp_hash: otpHash, purpose, expires_at: expiresAt }, { transaction });
     });
   },
 
   findActiveOtp: (userId, purpose) =>
     OtpCode.findOne({
       where: {
-        userId, purpose, isUsed: false,
-        expiresAt: { [Op.gt]: new Date() },
+        user_id: userId, purpose, is_used: false,
+        expires_at: { [Op.gt]: new Date() },
         attempts: { [Op.lt]: sequelize.col('max_attempts') }, // bandingkan dua kolom
       },
       order: [['createdAt', 'DESC']],
@@ -160,18 +163,18 @@ const AuthRepository = {
     }),
 
   async incrementOtpAttempts(otpId) {
-    await OtpCode.update({ attempts: sequelize.literal('attempts + 1') }, { where: { otpId } });
+    await OtpCode.update({ attempts: sequelize.literal('attempts + 1') }, { where: { otp_id: otpId } });
   },
 
   async markOtpUsed(otpId) {
-    await OtpCode.update({ isUsed: true, usedAt: new Date() }, { where: { otpId } });
+    await OtpCode.update({ is_used: true, used_at: new Date() }, { where: { otp_id: otpId } });
   },
 
   // ---------- AUDIT ----------
   async createAuditLog({ userId, action, status, ipAddress, userAgent, detail }) {
     await AuditLog.create({
-      userId: userId || null, action, status,
-      ipAddress: ipAddress || null, userAgent: userAgent || null, detail: detail || null,
+      user_id: userId || null, action, status,
+      ip_address: ipAddress || null, user_agent: userAgent || null, detail: detail || null,
     });
   },
 
@@ -182,7 +185,7 @@ const AuthRepository = {
       where[Op.or] = [
         { username: { [Op.iLike]: `%${search}%` } },
         { email: { [Op.iLike]: `%${search}%` } },
-        { fullName: { [Op.iLike]: `%${search}%` } },
+        { full_name: { [Op.iLike]: `%${search}%` } },
       ];
     }
 
@@ -190,11 +193,11 @@ const AuthRepository = {
       where,
       limit,
       offset: (page - 1) * limit,
-      attributes: ['userId', 'username', 'email', 'fullName', 'phoneNumber', 'profilePictureUrl', 'isActive', 'isEmailVerified', 'createdAt'],
+      attributes: ['user_id', 'username', 'email', 'full_name', 'phone_number', 'profile_picture_url', 'is_active', 'is_email_verified', 'createdAt'],
       include: [{
         model: Role,
         as: 'roles',
-        attributes: ['roleId', 'roleCode', 'roleName'],
+        attributes: ['role_id', 'role_code', 'role_name'],
         through: { attributes: [] },
         where: { isActive: true },
         required: false,

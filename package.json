@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "db:pull:hr": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/hr -s hr --sg --cls --caseModel p --underscored --no-timestamps"
+    "db:pull:account": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/account -s account --sg --cls --caseModel p --underscored --no-timestamps",
+    "db:pull:hr": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/hr -s hr --sg --cls --caseModel p --underscored --no-timestamps",
+    "db:pull:fin": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/fin -s fin --sg --cls --caseModel p --underscored --no-timestamps",
+    "db:pull:saga": "sequelize-auto -h localhost -d hris_db -u postgres -x 12345678 -p 5432 -e postgres -o ./src/database/models/saga -s saga --sg --cls --caseModel p --underscored --no-timestamps"
   },
   "dependencies": {
     "argon2": "^0.45.2",

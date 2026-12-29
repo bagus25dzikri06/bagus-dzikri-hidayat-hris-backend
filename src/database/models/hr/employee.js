@@ -69,6 +69,15 @@ module.exports = function(sequelize, DataTypes) {
     termination_date: {
       type: DataTypes.DATEONLY,
       allowNull: true
+    },
+    user_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'user_id'
+      },
+      unique: "uq_employees_user"
     }
   }, {
     sequelize,
@@ -97,6 +106,13 @@ module.exports = function(sequelize, DataTypes) {
         unique: true,
         fields: [
           { name: "email" },
+        ]
+      },
+      {
+        name: "uq_employees_user",
+        unique: true,
+        fields: [
+          { name: "user_id" },
         ]
       },
     ]

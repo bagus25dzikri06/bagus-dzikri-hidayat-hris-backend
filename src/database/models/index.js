@@ -6,15 +6,17 @@ const sequelize = require('../../config/db');
 const load = (path) => require(path)(sequelize, DataTypes);
 
 // AUTH (schema: account)
-const User = load('./account/user.model');
-const Role = load('./account/role.model');
-const Permission = load('./account/permission.model');
-const UserRole = load('./account/userRole.model');
-const RolePermission = load('./account/rolePermission.model');
-const UserToken = load('./account/userToken.model');
-const OtpCode = load('./account/otpCode.model');
-const AuditLog = load('./account/auditLog.model');
-const { OauthProvider, UserOauthAccount, OauthState } = load('./account/oauth.model');
+const User = load('./account/user');
+const Role = load('./account/role');
+const Permission = load('./account/permission');
+const UserRole = load('./account/user_role');
+const RolePermission = load('./account/role_permission');
+const UserToken = load('./account/user_token');
+const OtpCode = load('./account/otp_code');
+const AuditLog = load('./account/audit_log');
+const OauthProvider = load('./account/oauth_provider');
+const UserOauthAccount = load('./account/user_oauth_account');
+const OauthState = load('./account/oauth_state');
 
 // HR (schema: hr)
 const Region = load('./hr/region');

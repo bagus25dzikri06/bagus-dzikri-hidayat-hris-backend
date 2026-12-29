@@ -17,7 +17,7 @@ const createAuthService = (authRepository) => {
     const otp = authHelper.generateOtp();
     const otpHash = await argon2.hash(otp, config.argon2Otp);
     await authRepository.createOtp({
-      userId: user.userId, otpHash, purpose, expiresAt: authHelper.otpExpiresAt(),
+      userId: user.user_id, otpHash, purpose, expiresAt: authHelper.otpExpiresAt(),
     });
 
     try {
@@ -30,19 +30,19 @@ const createAuthService = (authRepository) => {
 
   // Sebelumnya blok ini di-copy 3x (verifyOtp, login, refresh)
   const issueTokens = async (user, meta) => {
-    const { roles, permissions } = await authRepository.getUserRolesAndPermissions(user.userId);
+    const { roles, permissions } = await authRepository.getUserRolesAndPermissions(user.user_id);
     const accessToken = tokenHelper.signAccess(authHelper.buildJwtPayload(user, roles, permissions));
     const refreshToken = uuid();
     const decoded = tokenHelper.decode(accessToken);
 
     await Promise.all([
       authRepository.saveToken({
-        userId: user.userId, tokenType: 'ACCESS_JTI', tokenValue: decoded.jti,
+        userId: user.user_id, tokenType: 'ACCESS_JTI', tokenValue: decoded.jti,
         expiresAt: new Date(decoded.exp * 1000), ipAddress: meta.ip,
       }),
       authRepository.saveToken({
-        userId: user.userId, tokenType: 'REFRESH', tokenValue: refreshToken,
-        expiresAt: authHelper.refreshExpiresAt(), deviceInfo: meta.userAgent, ipAddress: meta.ip,
+        userId: user.user_id, tokenType: 'REFRESH', tokenValue: refreshToken,
+        expiresAt: authHelper.refreshExpiresAt(), deviceInfo: meta.user_agent, ipAddress: meta.ip,
       }),
     ]);
 
@@ -87,7 +87,7 @@ const createAuthService = (authRepository) => {
       const user = await authRepository.findByEmail(email);
       if (!user) throw new AppError('Email tidak ditemukan', 404);
 
-      const otpRecord = await authRepository.findActiveOtp(user.userId, purpose);
+      const otpRecord = await authRepository.findActiveOtp(user.user_id, purpose);
       if (!otpRecord) throw new AppError('OTP tidak valid atau sudah expired. Minta OTP baru.', 400);
 
       if (otpRecord.attempts >= otpRecord.maxAttempts) {
@@ -105,14 +105,14 @@ const createAuthService = (authRepository) => {
       await authRepository.markOtpUsed(otpRecord.otpId);
 
       if (purpose !== 'EMAIL_VERIFY') {
-        return { verified: true, message: 'OTP berhasil diverifikasi', userId: user.userId };
+        return { verified: true, message: 'OTP berhasil diverifikasi', userId: user.user_id };
       }
 
-      await authRepository.activateUser(user.userId);
+      await authRepository.activateUser(user.user_id);
       const auth = await issueTokens({ ...user, isActive: true }, meta);
 
       await authRepository.createAuditLog({
-        userId: user.userId, action: 'EMAIL_VERIFY', status: 'SUCCESS',
+        userId: user.user_id, action: 'EMAIL_VERIFY', status: 'SUCCESS',
         ipAddress: meta.ip, detail: 'Email berhasil diverifikasi',
       });
 
@@ -127,22 +127,22 @@ const createAuthService = (authRepository) => {
 
       const INVALID = 'Email/username atau password salah';
       if (!user) throw new AppError(INVALID, 401);
-      if (!user.isActive) throw new AppError('Akun belum diverifikasi. Cek email untuk kode OTP.', 403);
+      if (!user.is_active) throw new AppError('Akun belum diverifikasi. Cek email untuk kode OTP.', 403);
 
-      if (user.lockedUntil && new Date(user.lockedUntil) > new Date())
-        throw new AppError(`Akun terkunci sampai ${new Date(user.lockedUntil).toLocaleString('id-ID')}.`, 423);
+      if (user.locked_until && new Date(user.locked_until) > new Date())
+        throw new AppError(`Akun terkunci sampai ${new Date(user.locked_until).toLocaleString('id-ID')}.`, 423);
 
-      const valid = await argon2.verify(user.passwordHash, password);
+      const valid = await argon2.verify(user.password_hash, password);
 
       if (!valid) {
-        const newAttempts = (user.failedAttempts || 0) + 1;
+        const newAttempts = (user.failed_attempts || 0) + 1;
         const shouldLock = newAttempts >= config.lockout.maxFailedAttempts;
         const lockoutAt = shouldLock ? new Date(Date.now() + config.lockout.lockMinutes * 60 * 1000) : null;
 
-        await authRepository.incrementFailedAttempts(user.userId, lockoutAt);
+        await authRepository.incrementFailedAttempts(user.user_id, lockoutAt);
         await authRepository.createAuditLog({
-          userId: user.userId, action: 'LOGIN', status: 'FAILED',
-          ipAddress: meta.ip, userAgent: meta.userAgent,
+          userId: user.user_id, action: 'LOGIN', status: 'FAILED',
+          ipAddress: meta.ip, userAgent: meta.user_agent,
           detail: `Attempt ${newAttempts}/${config.lockout.maxFailedAttempts}`,
         });
 
@@ -151,12 +151,12 @@ const createAuthService = (authRepository) => {
         throw new AppError(INVALID, 401);
       }
 
-      await authRepository.resetFailedAttempts(user.userId, meta.ip);
+      await authRepository.resetFailedAttempts(user.user_id, meta.ip);
       const auth = await issueTokens(user, meta);
 
       await authRepository.createAuditLog({
-        userId: user.userId, action: 'LOGIN', status: 'SUCCESS',
-        ipAddress: meta.ip, userAgent: meta.userAgent, detail: `Login dari ${meta.ip || 'unknown'}`,
+        userId: user.user_id, action: 'LOGIN', status: 'SUCCESS',
+        ipAddress: meta.ip, userAgent: meta.user_agent, detail: `Login dari ${meta.ip || 'unknown'}`,
       });
 
       return auth;
@@ -168,11 +168,11 @@ const createAuthService = (authRepository) => {
       if (!user) throw new AppError('Akun tidak ditemukan', 403);
 
       const newPasswordHash = await argon2.hash(newPassword, config.argon2);
-      await authRepository.resetPassword(user.userId, newPasswordHash)
+      await authRepository.resetPassword(user.user_id, newPasswordHash)
 
       await issueOtp(user, 'PASSWORD_RESET')
       await authRepository.createAuditLog({
-        userId: user.userId, action: 'PASSWORD_RESET', status: 'SUCCESS', ipAddress: meta.ip,
+        userId: user.user_id, action: 'PASSWORD_RESET', status: 'SUCCESS', ipAddress: meta.ip,
       });
       return { message: `OTP baru telah dikirim untuk reset password` }
     },
@@ -186,10 +186,10 @@ const createAuthService = (authRepository) => {
       if (!isMatch) throw new AppError('Password salah', 403);
 
       const newPasswordHash = await argon2.hash(newPassword, config.argon2);
-      await authRepository.resetPassword(user.userId, newPasswordHash)
+      await authRepository.resetPassword(user.user_id, newPasswordHash)
 
       await authRepository.createAuditLog({
-        userId: user.userId, action: 'PASSWORD_CHANGE', status: 'SUCCESS', ipAddress: meta.ip,
+        userId: user.user_id, action: 'PASSWORD_CHANGE', status: 'SUCCESS', ipAddress: meta.ip,
       });
       return { message: 'Update password berhasil' };
     },
@@ -199,14 +199,14 @@ const createAuthService = (authRepository) => {
       const tokenRecord = await authRepository.findRefreshToken(refreshToken);
       if (!tokenRecord) throw new AppError('Refresh token tidak valid atau sudah expired', 401);
 
-      const user = await authRepository.findUserById(tokenRecord.userId);
-      if (!user || !user.isActive) throw new AppError('Akun tidak aktif', 403);
+      const user = await authRepository.findUserById(tokenRecord.user_id);
+      if (!user || !user.is_active) throw new AppError('Akun tidak aktif', 403);
 
       await authRepository.revokeToken(refreshToken, 'REFRESH');
       const auth = await issueTokens(user, meta);
 
       await authRepository.createAuditLog({
-        userId: user.userId, action: 'TOKEN_REFRESH', status: 'SUCCESS', ipAddress: meta.ip,
+        userId: user.user_id, action: 'TOKEN_REFRESH', status: 'SUCCESS', ipAddress: meta.ip,
       });
       return auth;
     },

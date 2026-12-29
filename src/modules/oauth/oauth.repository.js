@@ -1,8 +1,8 @@
 // src/modules/oauth/oauth.repository.js
 const { Op } = require('sequelize');
 const {
-  sequelize, User, Role, UserRole, OauthProvider, UserOauthAccount, OauthState,
-} = require('../../database/models/account');
+  User, Role, UserRole, OauthProvider, UserOauthAccount, OauthState,
+} = require('../../database/models');
 
 // Tanpa access_token / refresh_token / id_token / raw_profile
 const SAFE_ACCOUNT_ATTRS = [

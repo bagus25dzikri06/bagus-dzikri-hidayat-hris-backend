@@ -28,13 +28,13 @@ const authHelper = {
       tokenType: 'Bearer',
       expiresIn: config.jwt.accessExpiresIn,
       user: {
-        userId: user.userId,
+        userId: user.user_id,
         username: user.username,
         email: user.email,
-        fullName: user.fullName,
+        fullName: user.full_name,
       },
-      roles: roles.map((r) => ({ roleId: r.roleId, roleCode: r.roleCode, roleName: r.roleName })),
-      permissions: permissions.map((p) => p.permissionCode),
+      roles: roles.map((r) => ({ roleId: r.role_id, roleCode: r.role_code, roleName: r.role_name })),
+      permissions: permissions.map((p) => p.permission_code),
     };
   },
 };
