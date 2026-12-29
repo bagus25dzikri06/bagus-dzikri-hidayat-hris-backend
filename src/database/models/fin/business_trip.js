@@ -45,6 +45,7 @@ module.exports = function(sequelize, DataTypes) {
     tableName: 'business_trip',
     schema: 'fin',
     timestamps: true,
+    updatedAt: false,
     indexes: [
       {
         name: "business_trip_pkey",

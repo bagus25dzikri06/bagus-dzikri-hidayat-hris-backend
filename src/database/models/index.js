@@ -28,6 +28,11 @@ const Employee = load('./hr/employee');
 const Dependent = load('./hr/dependent');
 const EmployeeBankAccount = load('./hr/employee_bank_account');
 
+// FIN (schema: fin)
+const BusinessTrip = load('./fin/business_trip');
+const Attendance = load('./fin/attendance');
+const Overtime = load('./fin/overtime');
+
 // RELASI AUTH
 User.belongsToMany(Role, { through: UserRole, foreignKey: 'userId', otherKey: 'roleId', as: 'roles' });
 Role.belongsToMany(User, { through: UserRole, foreignKey: 'roleId', otherKey: 'userId', as: 'users' });
@@ -67,6 +72,16 @@ Dependent.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
 Employee.hasMany(EmployeeBankAccount, { as: 'employee_bank_accounts', foreignKey: 'employee_id' });
 EmployeeBankAccount.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
 
+// RELASI FIN
+Employee.hasMany(BusinessTrip, { as: 'business_trips', foreignKey: 'employee_id' });
+BusinessTrip.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
+
+Employee.hasMany(Attendance, { as: 'attendances', foreignKey: 'employee_id' });
+Attendance.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
+
+Employee.hasMany(Overtime, { as: 'overtime', foreignKey: 'employee_id' });
+Overtime.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
+
 module.exports = {
   sequelize,
   // auth
@@ -74,5 +89,6 @@ module.exports = {
   OauthProvider, UserOauthAccount, OauthState,
   // hr
   Region, Country, Location, Department, Job, Employee, Dependent, EmployeeBankAccount,
-  //payroll next
+  // fin
+  BusinessTrip, Attendance, Overtime
 };

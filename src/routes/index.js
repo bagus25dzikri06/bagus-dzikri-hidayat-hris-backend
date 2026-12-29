@@ -2,16 +2,20 @@
 const router = require('express').Router();
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
-router.use('/auth/oauth', require('../modules/oauth')); 
-router.use('/auth', require('../modules/auth'));
+router.use('/auth/oauth', require('../modules/account/oauth')); 
+router.use('/auth', require('../modules/account/auth'));
 
-router.use('/region', require('../modules/region'))
-router.use('/country', require('../modules/country'))
-router.use('/location', require('../modules/location'))
-router.use('/department', require('../modules/department'))
-router.use('/job', require('../modules/job'))
-router.use('/employee', require('../modules/employee'))
-router.use('/employee-bank-account', require('../modules/employee_bank_account'))
-router.use('/dependent', require('../modules/dependent'))
+router.use('/region', require('../modules/hr/region'))
+router.use('/country', require('../modules/hr/country'))
+router.use('/location', require('../modules/hr/location'))
+router.use('/department', require('../modules/hr/department'))
+router.use('/job', require('../modules/hr/job'))
+router.use('/employee', require('../modules/hr/employee'))
+router.use('/employee-bank-account', require('../modules/hr/employee_bank_account'))
+router.use('/dependent', require('../modules/hr/dependent'))
+
+router.use('/trip', require('../modules/fin/business_trip'))
+router.use('/attendance', require('../modules/fin/attendance'))
+router.use('/overtime', require('../modules/fin/overtime'))
 
 module.exports = router;
