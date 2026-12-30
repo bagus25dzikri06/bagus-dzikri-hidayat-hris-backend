@@ -15,8 +15,12 @@ const createBusinessTripService = (businessTripRepository) => {
     },
 
     async createBusinessTrip(data) {
-      const businessTrip = await businessTripRepository.findById(data.trip_id);
+      const [businessTrip, employee] = await Promise.all([
+        businessTripRepository.findById(data.trip_id),
+        businessTripRepository.findByEmployeeId(data.employee_id),
+      ]);
       if (businessTrip) throw new AppError('Data business trip sudah tersedia', 409);
+      if (employee) throw new AppError('Data employee sudah tersedia', 409);
 
       if (data.end_date < data.start_date) {
         throw new AppError('Rentang perjalanan dinas tidak valid', 409)
@@ -26,8 +30,11 @@ const createBusinessTripService = (businessTripRepository) => {
     },
 
     async updateBusinessTrip(businessTripId, data) {
-      const businessTrip = await businessTripRepository.findById(businessTripId);
-      if (!businessTrip) throw new AppError('Business trip tidak ditemukan', 409);
+      const [businessTrip, employee] = await Promise.all([
+        businessTripRepository.findById(businessTripId),
+        businessTripRepository.findByEmployeeId(data.employee_id),
+      ]);
+      if (!businessTrip || !employee) throw new AppError('Business trip dan data employee tidak ditemukan', 409);
 
       await businessTripRepository.update(businessTripId, data);
       return { message: 'Update business trip berhasil' };

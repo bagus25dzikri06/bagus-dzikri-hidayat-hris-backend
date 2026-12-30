@@ -33,6 +33,12 @@ const BusinessTripRepository = {
     }
   }, { raw: true }),
 
+  findByEmployeeId: (employeeId) => Employee.findOne({
+    where: {
+      employee_id: employeeId
+    }
+  }, { raw: true }),
+
   async create(data) {
     const business_trip = await BusinessTrip.create(data)
     return business_trip.get({ plain: true });

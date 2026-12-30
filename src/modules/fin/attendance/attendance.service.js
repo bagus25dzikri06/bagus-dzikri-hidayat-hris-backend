@@ -31,11 +31,10 @@ const createAttendanceService = (attendanceRepository) => {
 
     async updateAttendance(attendanceId, data) {
       const [attendance, employee] = await Promise.all([
-        attendanceRepository.findById(data.attendance_id),
+        attendanceRepository.findById(attendanceId),
         attendanceRepository.findByEmployeeId(data.employee_id),
       ]);
-      if (attendance) throw new AppError('Data attendance sudah tersedia', 409);
-      if (employee) throw new AppError('Data employee sudah tersedia', 409);
+      if (!attendance || !employee) throw new AppError('Attendance dan data employee tidak ditemukan', 409);
 
       await attendanceRepository.update(attendanceId, data);
       return { message: 'Update attendance berhasil' };

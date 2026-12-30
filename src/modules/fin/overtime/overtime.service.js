@@ -26,12 +26,11 @@ const createOvertimeService = (overtimeRepository) => {
     },
 
     async updateOvertime(overtimeId, data) {
-      const [attendance, employee] = await Promise.all([
-        overtimeRepository.findById(data.attendance_id),
+      const [overtime, employee] = await Promise.all([
+        overtimeRepository.findById(overtimeId),
         overtimeRepository.findByEmployeeId(data.employee_id),
       ]);
-      if (attendance) throw new AppError('Data attendance sudah tersedia', 409);
-      if (employee) throw new AppError('Data employee sudah tersedia', 409);
+      if (!overtime || !employee) throw new AppError('Overtime dan data employee tidak ditemukan', 409);
 
       await overtimeRepository.update(overtimeId, data);
       return { message: 'Update overtime berhasil' };

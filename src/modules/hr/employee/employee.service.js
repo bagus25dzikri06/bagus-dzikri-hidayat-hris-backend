@@ -76,7 +76,7 @@ const createEmployeeService = (employeeRepository) => {
       
       if (!employee) throw new AppError('Employee tidak ditemukan', 409);
       if (usedEmployees || usedBankAccounts || relationship || business_trips || attendance || overtime) {
-        throw new AppError(`Employee ini masih menjadi manager bagi sejumlah employee lain maupun memiliki sejumlah rekening bank, dependent dan business trip`, 409);
+        throw new AppError(`Employee ini masih menjadi manager bagi sejumlah employee lain maupun memiliki sejumlah rekening bank, dependent, business trip, attendance dan overtime`, 409);
       }
 
       await employeeRepository.remove(employeeId);
