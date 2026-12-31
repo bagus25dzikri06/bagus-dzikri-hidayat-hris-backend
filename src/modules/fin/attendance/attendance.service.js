@@ -15,6 +15,7 @@ const createAttendanceService = (attendanceRepository) => {
     },
 
     async createAttendance(data) {
+      const attendanceStatus = ['Present', 'Sick', 'Leave', 'Alpha']
       const [attendance, employee] = await Promise.all([
         attendanceRepository.findById(data.attendance_id),
         attendanceRepository.findByEmployeeId(data.employee_id),
@@ -24,6 +25,10 @@ const createAttendanceService = (attendanceRepository) => {
 
       if (data.check_out < data.check_in) {
         throw new AppError('Rentang waktu masuk dan keluar kerja tidak valid', 409)
+      }
+
+      if (attendanceStatus.includes(data.status) === false) {
+        throw new AppError('Status attendance tidak terdaftar', 409)
       }
       
       attendanceRepository.create(data)

@@ -32,6 +32,11 @@ const EmployeeBankAccount = load('./hr/employee_bank_account');
 const BusinessTrip = load('./fin/business_trip');
 const Attendance = load('./fin/attendance');
 const Overtime = load('./fin/overtime');
+const PayrollRun = load('./fin/payroll_run');
+const PayrollTransferBatch = load('./fin/payroll_transfer_batch')
+
+// SAGA (schema: saga)
+const SagaInstance = load('./saga/saga_instance')
 
 // RELASI AUTH
 User.belongsToMany(Role, { through: UserRole, foreignKey: 'userId', otherKey: 'roleId', as: 'roles' });
@@ -59,6 +64,8 @@ Department.belongsTo(Location, { as: 'location', foreignKey: 'location_id' });
 
 Department.hasMany(Employee, { as: 'employees', foreignKey: 'department_id' });
 Employee.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
+Department.hasMany(PayrollRun, { as: 'payroll_runs', foreignKey: 'department_id', sourceKey: 'department_id' });
+PayrollRun.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
 
 Job.hasMany(Employee, { as: 'employees', foreignKey: 'job_id' });
 Employee.belongsTo(Job, { as: 'job', foreignKey: 'job_id' });
@@ -82,6 +89,13 @@ Attendance.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
 Employee.hasMany(Overtime, { as: 'overtime', foreignKey: 'employee_id' });
 Overtime.belongsTo(Employee, { as: 'employee', foreignKey: 'employee_id' });
 
+PayrollRun.hasMany(SagaInstance, { as: 'saga_instances', foreignKey: 'saga_id' });
+SagaInstance.belongsTo(PayrollRun, { as: 'payroll_run', foreignKey: 'saga_id' });
+PayrollTransferBatch.hasMany(SagaInstance, { as: 'saga_instances', foreignKey: 'saga_id' });
+SagaInstance.belongsTo(PayrollTransferBatch, { as: 'payroll_transfer_batches', foreignKey: 'saga_id' });
+PayrollTransferBatch.hasMany(PayrollRun, { as: 'payroll_run', foreignKey: 'run_id' });
+PayrollRun.belongsTo(PayrollTransferBatch, { as: 'payroll_transfer_batches', foreignKey: 'run_id' });
+
 module.exports = {
   sequelize,
   // auth
@@ -90,5 +104,7 @@ module.exports = {
   // hr
   Region, Country, Location, Department, Job, Employee, Dependent, EmployeeBankAccount,
   // fin
-  BusinessTrip, Attendance, Overtime
+  BusinessTrip, Attendance, Overtime, PayrollRun, PayrollTransferBatch,
+  // saga
+  SagaInstance
 };

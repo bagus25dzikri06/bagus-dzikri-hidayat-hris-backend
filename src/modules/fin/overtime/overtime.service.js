@@ -15,12 +15,17 @@ const createOvertimeService = (overtimeRepository) => {
     },
 
     async createOvertime(data) {
+      const overtimeStatus = ['Pending', 'Approved', 'Rejected']
       const [overtime, employee] = await Promise.all([
-        overtimeRepository.findById(data.attendance_id),
+        overtimeRepository.findById(data.overtime_id),
         overtimeRepository.findByEmployeeId(data.employee_id),
       ]);
       if (overtime) throw new AppError('Data overtime sudah tersedia', 409);
       if (employee) throw new AppError('Data employee sudah tersedia', 409);
+
+      if (overtimeStatus.includes(data.status) === false) {
+        throw new AppError('Status overtime tidak terdaftar', 409)
+      }
       
       overtimeRepository.create(data)
     },

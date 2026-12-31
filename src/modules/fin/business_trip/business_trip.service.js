@@ -15,6 +15,7 @@ const createBusinessTripService = (businessTripRepository) => {
     },
 
     async createBusinessTrip(data) {
+      const businessTripStatus = ['Planned', 'Ongoing', 'Completed']
       const [businessTrip, employee] = await Promise.all([
         businessTripRepository.findById(data.trip_id),
         businessTripRepository.findByEmployeeId(data.employee_id),
@@ -24,6 +25,10 @@ const createBusinessTripService = (businessTripRepository) => {
 
       if (data.end_date < data.start_date) {
         throw new AppError('Rentang perjalanan dinas tidak valid', 409)
+      }
+
+      if (businessTripStatus.includes(data.status) === false) {
+        throw new AppError('Status business trip tidak terdaftar', 409)
       }
       
       businessTripRepository.create(data)
