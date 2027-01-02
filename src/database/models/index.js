@@ -33,7 +33,8 @@ const BusinessTrip = load('./fin/business_trip');
 const Attendance = load('./fin/attendance');
 const Overtime = load('./fin/overtime');
 const PayrollRun = load('./fin/payroll_run');
-const PayrollTransferBatch = load('./fin/payroll_transfer_batch')
+const PayrollTransferBatch = load('./fin/payroll_transfer_batch');
+const PayrollHistory = load('./fin/payroll_history');
 
 // SAGA (schema: saga)
 const SagaInstance = load('./saga/saga_instance')
@@ -95,6 +96,10 @@ PayrollTransferBatch.hasMany(SagaInstance, { as: 'saga_instances', foreignKey: '
 SagaInstance.belongsTo(PayrollTransferBatch, { as: 'payroll_transfer_batches', foreignKey: 'saga_id' });
 PayrollTransferBatch.hasMany(PayrollRun, { as: 'payroll_run', foreignKey: 'run_id' });
 PayrollRun.belongsTo(PayrollTransferBatch, { as: 'payroll_transfer_batches', foreignKey: 'run_id' });
+PayrollHistory.hasMany(Employee, { as: 'employees', foreignKey: 'employee_id' });
+Employee.belongsTo(PayrollHistory, { as: 'payroll_histories', foreignKey: 'employee_id', sourceKey: 'employee_id' });
+PayrollHistory.hasMany(PayrollRun, { as: 'payroll_run', foreignKey: 'run_id' });
+PayrollRun.belongsTo(PayrollHistory, { as: 'payroll_run', foreignKey: 'run_id', sourceKey: 'run_id' });
 
 module.exports = {
   sequelize,

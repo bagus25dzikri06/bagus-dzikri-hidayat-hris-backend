@@ -70,7 +70,7 @@ const createPayrollRunService = (payrollRunRepository) => {
 
     async updatePayrollRun(payrollRunId, data) {
       const [run, department] = await Promise.all([
-        payrollRunRepository.findById(data.run_id),
+        payrollRunRepository.findById(payrollRunId),
         payrollRunRepository.findByDepartmentId(data.department_id)
       ]);
       if (!run || !department) throw new AppError('Data payroll run dan department tidak ditemukan', 409);

@@ -9,8 +9,12 @@ const PayrollRunRepository = {
     if (search) {
       where = {
         [Op.or]: [
-          { employee_id: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
-          { attendance_date: { [Op.iLike]: `%${search}%` } }
+          { run_code: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { period_month: { [Op.iLike]: `%${search}%` } },
+          { period_year: { [Op.iLike]: `%${search}%` } },
+          { department_id: { [Op.iLike]: `%${search}%` } },
+          { run_type: { [Op.iLike]: `%${search}%` } },
+          { status: { [Op.iLike]: `%${search}%` } }
         ]
       }
     };

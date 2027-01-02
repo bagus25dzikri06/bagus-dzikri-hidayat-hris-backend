@@ -1,21 +1,22 @@
 // src/modules/country/country.repository.js
 const { Op } = require('sequelize');
-const { PayrollRun, Department, SagaInstance } = require('../../../database/models');
+const { PayrollRun, SagaInstance, PayrollTransferBatch } = require('../../../database/models');
 
-const PayrollRunRepository = {
+const PayrollTransferBatchRepository = {
   
   findAll({ page, limit, search, sortBy, order }) {
     let where = {};
     if (search) {
       where = {
         [Op.or]: [
-          { employee_id: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
-          { attendance_date: { [Op.iLike]: `%${search}%` } }
+          { bank_batch_id: { [Op.iLike]: `%${search}%` } }, // use Op.like for MySQL
+          { source_account_no: { [Op.iLike]: `%${search}%` } },
+          { status: { [Op.iLike]: `%${search}%` } }
         ]
       }
     };
 
-    return PayrollRun.findAndCountAll({
+    return PayrollTransferBatch.findAndCountAll({
       where,
       limit,
       offset: (page - 1) * limit,
@@ -24,88 +25,44 @@ const PayrollRunRepository = {
     });
   },
 
-  findAllDepartments() {
-    return Department.findAll({
-      raw: true
-    });
-  },
-
-  findById: (runId) => PayrollRun.findOne({
+  findById: (transferBatchId) => PayrollTransferBatch.findOne({
     where: {
-      run_id: runId
+      transfer_batch_id: transferBatchId
     }
   }, { raw: true }),
 
-  findByRunCode: (runCode) => PayrollRun.findOne({
+  findByExternalRefNo: (externalRefNo) => PayrollRun.findOne({
     where: {
-      run_code: runCode
-    }
-  }, { raw: true }),
-
-  findByPeriodMonthAndYear: (periodMonth, periodYear) => PayrollRun.findOne({
-    where: {
-      period_month: periodMonth,
-      period_year: periodYear
-    }
-  }, { raw: true }),
-
-  findByRunType: (runType) => PayrollRun.findOne({
-    where: {
-      run_type: runType
-    }
-  }, { raw: true }),
-
-  findByDepartmentId: (departmentId) => Department.findOne({
-    where: {
-      department_id: departmentId
-    }
-  }, { raw: true }),
-
-  findBySagaId: (sagaId) => SagaInstance.findOne({
-    where: {
-      saga_id: sagaId
+      external_ref_no: externalRefNo
     }
   }, { raw: true }),
 
   async create(data) {
-    const payroll_run = await PayrollRun.create(data)
-    return payroll_run.get({ plain: true });
+    const transfer_batch = await PayrollTransferBatch.create(data)
+    return transfer_batch.get({ plain: true });
   },
 
-  async update(runId, data) {
-    await PayrollRun.update(data, { where: { run_id: runId } });
+  async update(transferBatchId, data) {
+    await PayrollTransferBatch.update(data, { where: { transfer_batch_id: transferBatchId } });
   },
 
-  async remove(runId) {
-    await PayrollRun.destroy({ where: { run_id: runId } });
+  async remove(transferBatchId) {
+    await PayrollTransferBatch.destroy({ where: { transfer_batch_id: transferBatchId } });
   },
-
-  findByDepartmentIdWithPayrollRun: (departmentId) =>
-    Department.findOne({
-      department_id: departmentId
-    }, {
-      include: [
-        { model: PayrollRun, as: 'payroll_run', attributes: ['run_id', 'run_code', 'period_month', 'period_year', 'description', 'status'] }
-      ],// join one2many
-      order: [
-        [{ model: PayrollRun, as: 'payroll_run' }, 'run_code', 'ASC'],
-        [{ model: PayrollRun, as: 'payroll_run' }, 'period_month', 'ASC'],
-        [{ model: PayrollRun, as: 'payroll_run' }, 'period_year', 'DESC'],
-        [{ model: PayrollRun, as: 'payroll_run' }, 'status', 'ASC']
-      ], //order by apa?
-    }),
   
-  findByPayrollRunIdWithDepartment: (runId) =>
-    PayrollRun.findOne({
-      run_id: runId
+  findByPayrollTransferBatchIdWithPayrollRunAndSagaInstance: (transferBatchId) =>
+    PayrollTransferBatch.findOne({
+      transfer_batch_id: transferBatchId
     }, {
       include: [
-        { model: Department, as: 'department', attributes: ['department_id', 'department_name'] }
+        { model: PayrollRun, as: 'payroll_run', attributes: ['run_id', 'run_code', 'period_month', 'period_year', 'department_id', 'description'] },
+        { model: SagaInstance, as: 'saga_instance', attributes: ['saga_id', 'domain_context'] }
       ],// join one2many
       order: [
-        [{ model: Department, as: 'department' }, 'department_id', 'ASC'],
+        [{ model: PayrollRun, as: 'payroll_run' }, 'run_id', 'ASC'],
+        [{ model: SagaInstance, as: 'saga_instance' }, 'saga_id', 'ASC']
       ], //order by apa?
     }),
 };
 
-module.exports = PayrollRunRepository;
+module.exports = PayrollTransferBatchRepository;

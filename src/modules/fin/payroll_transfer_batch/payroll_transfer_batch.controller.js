@@ -2,31 +2,31 @@
 const { response } = require('../../../shared/utils/response');
 const asyncHandler = require('../../../shared/utils/asyncHandler');
 
-const createPayrollRunController = (payrollRunService) => ({
+const createPayrollTransferBatchController = (payrollTransferBatchService) => ({
   getAll: asyncHandler(async (req, res) => {
-    const { data, pagination } = await payrollRunService.getPayrollRuns(req.validated.query);
+    const { data, pagination } = await payrollTransferBatchService.getPayrollTransferBatches(req.validated.query);
     response.paginate(res, data, pagination);
   }),
 
   getById: asyncHandler(async (req, res) => {
-    const data = await payrollRunService.getPayrollRunById(req.validated.params.id);
+    const data = await payrollTransferBatchService.getPayrollTransferBatchById(req.validated.params.id);
     response.success(res, data);
   }),
 
   create: asyncHandler(async (req, res) => {
-    const data = await payrollRunService.createPayrollRun(req.validated.body);
-    response.success(res, data, 'Payroll run berhasil dibuat', 201);
+    const data = await payrollTransferBatchService.createPayrollTransferBatch(req.validated.body);
+    response.success(res, data, 'Payroll transfer batch berhasil dibuat', 201);
   }),
 
   update: asyncHandler(async (req, res) => {
-    const data = await payrollRunService.updatePayrollRun(req.validated.params.id, req.validated.body);
-    response.success(res, data, 'Payroll run berhasil diperbarui');
+    const data = await payrollTransferBatchService.updatePayrollTransferBatch(req.validated.params.id, req.validated.body);
+    response.success(res, data, 'Payroll transfer batch berhasil diperbarui');
   }),
 
   remove: asyncHandler(async (req, res) => {
-    await payrollRunService.deletePayrollRun(req.validated.params.id);
-    response.success(res, null, 'Payroll run berhasil dihapus');
+    await payrollTransferBatchService.deletePayrollTransferBatch(req.validated.params.id);
+    response.success(res, null, 'Payroll transfer batch berhasil dihapus');
   }),
 });
 
-module.exports = createPayrollRunController;
+module.exports = createPayrollTransferBatchController;

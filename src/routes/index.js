@@ -18,6 +18,7 @@ router.use('/trip', require('../modules/fin/business_trip'))
 router.use('/attendance', require('../modules/fin/attendance'))
 router.use('/overtime', require('../modules/fin/overtime'))
 router.use('/run', require('../modules/fin/payroll_run'))
+router.use('/transfer-batch', require('../modules/fin/payroll_transfer_batch'))
 
 router.use('/saga', require('../modules/saga/saga_instance'))
 
